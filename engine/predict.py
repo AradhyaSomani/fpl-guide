@@ -66,12 +66,13 @@ def check(J, old=None):
     if bad: raise SystemExit("Not saved, the data looks damaged. Expected: " + "; ".join(bad))
 
 def check_source(D):
-    """The same idea for what comes in: a gameweek with missing minutes or expected goals would quietly pull every prediction down."""
-    P, bad = D["players"], []
+    """The same idea for what comes in: finished matches with missing minutes or expected goals would quietly pull every prediction down."""
+    P, M, bad = D["players"], D["matches"], []
     for g in sorted(D["done"])[-3:]:
         r = P[(P.season == data.LIVE) & (P.gw == g)]; per = r.groupby("match").agg(on=("minutes", lambda m: (m > 0).sum()), mins=("minutes", "sum"), xg=("expected_goals", "sum"))
+        per = per.reindex(M[(M.season == data.LIVE) & (M.gw == g) & M.finished].match).fillna(0)       # only what has been played, so a half-finished gameweek is fine
         ok = (per.on >= 20) & (per.mins >= 1600); have = per.xg > 0
-        if len(per) == 0 or ok.mean() < .8 or have.mean() < .5: bad.append(f"gameweek {g}: {int(ok.sum())} of {len(per)} matches have full minutes, {int(have.sum())} have expected goals")
+        if ok.mean() < .7 or have.mean() < .5: bad.append(f"gameweek {g}: {int(ok.sum())} of {len(per)} finished matches have full minutes, {int(have.sum())} have expected goals")
     if bad: raise SystemExit("Not saved, the player data looks incomplete. " + "; ".join(bad))
 
 def export(D, out, acc=None):

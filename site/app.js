@@ -155,7 +155,7 @@ function showNext() { const w = $("weeks"), b = w.querySelector("[data-g]"), p =
 async function load(id, quiet) {
   if (MINE && String(MINE.id) === id) { applyTeam(FPL.readTeam(MINE, by), { id, quiet }); applySeason(MINE.season); return; }
   if (!quiet) say("Loading…");
-  const ask = async f => { const r = await fetch(`api/${f}?id=${id}`), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || "failed"), { said: !!j.error }); return j; };
+  const ask = async f => { const r = await fetch(`api/${f}?id=${id}`); if (r.status === 403 || r.status === 429) throw Object.assign(new Error("That's a lot of lookups in a short time. Wait a minute, then try again."), { said: true }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || "failed"), { said: !!j.error }); return j; };
   try { const [t, s] = await Promise.all([ask("team"), ask("history").catch(() => null)]); applyTeam(FPL.readTeam(t, by), { id, quiet }); applySeason(s); }
   catch (x) { if (quiet) return; say(x.said || x.message.startsWith("Only") ? x.message : ""); if ($("team-msg").textContent) return; $("paste").hidden = false; $("teambox").open = true; $("paste-msg").textContent = "This copy of the site can't contact FPL by itself, so copy the team over:"; $("paste-link").href = `https://fantasy.premierleague.com/api/entry/${id}/event/${D.gw - 1}/picks/`; }
 }
@@ -264,13 +264,15 @@ function boot(state) {
   $("wild").onclick = () => busy($("wild"), () => { const g = T.g; sel = null; edit(() => { T.moves = T.moves.filter(m => m.g !== g); delete T.lines[g]; const r = replay()[g], n = FPL.wild(r.squad, r.bank, D.players, g, Math.min(D.gws.length, g + 5), T.sell); T.moves.push(...n.map(m => ({ g, ...m }))); }); });
   $("undo").onclick = () => { if (past.length) { T = JSON.parse(past.pop()); sel = null; keep(); drawTeam(); } }; $("clear").onclick = () => { sel = null; edit(() => { T.moves = []; T.chips = {}; T.lines = {}; }); };
   signInBox(); $("signout").onclick = () => Store.signOut();
-  $("notice-x").onclick = () => { Store.state.notice = ""; $("notice").hidden = true; };
+  let stale = Date.now() - Date.parse(D.updated) > 40 * 36e5 ? `These predictions are from ${new Date(D.updated).toLocaleDateString([], { day: "numeric", month: "long" })}. The daily update hasn't come through since.` : "";
+  const notice = t => { $("notice").hidden = !t; $("notice-t").textContent = t || ""; }; notice(stale);
+  $("notice-x").onclick = () => { Store.state.notice = stale = ""; notice(""); };
   const twice = (b, ask, go, sorry) => b.onclick = async () => { const t = b.dataset.t ||= b.textContent, reset = () => { b.dataset.sure = ""; b.textContent = t; }; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = ask; setTimeout(reset, 5000); return; } try { await go(); reset(); } catch (e) { say(sorry); } };
   twice($("erase"), "Tap again to delete everything saved", async () => { await Store.erase(); T = { ...blank(), ...example() }; past = []; SE = null; sel = null; back = null; drawTeam(); drawSeason(); }, "Your saved data couldn't be deleted. Try again.");
   twice($("unaccount"), "Tap again to delete your account for good", async () => { await Store.deleteAccount(); location.reload(); }, "Your account couldn't be deleted. Try again.");
   /* Start with whatever is saved, then let the account's copy take over, then refresh the squad itself from FPL. */
   const fresh = () => { if (MINE && (T.example || String(T.id) === String(MINE.id))) load(String(MINE.id), true); else if (T.id) { $("tid").value = T.id; load(String(T.id), true); } };
-  Store.init(s => { $("acct").textContent = s.who && s.who.name ? `${s.who.name}. ${s.note}` : s.note; $("signin").hidden = !s.canSignIn || !!s.who; $("signout").hidden = $("unaccount").hidden = s.mode !== "account"; $("notice").hidden = !s.notice; $("notice-t").textContent = s.notice || ""; if (ONLINE) Friends.state(s); if (s.recovery && !$("auth").open) authView("new"); }, theirs => { const u = unpack(theirs); if (u) { T = u; past = []; } else if (!theirs) T = { ...blank(), ...example() }; sel = null; drawTeam(); fresh(); });
+  Store.init(s => { $("acct").textContent = s.who && s.who.name ? `${s.who.name}. ${s.note}` : s.note; $("signin").hidden = !s.canSignIn || !!s.who; $("signout").hidden = $("unaccount").hidden = s.mode !== "account"; notice(s.notice || stale); if (ONLINE) Friends.state(s); if (s.recovery && !$("auth").open) authView("new"); }, theirs => { const u = unpack(theirs); if (u) { T = u; past = []; } else if (!theirs) T = { ...blank(), ...example() }; sel = null; drawTeam(); fresh(); });
   fresh();
   addEventListener("hashchange", () => { route(); scrollTo(0, 0); showNext(); }); document.fonts?.ready.then(showNext);
   self.claude?.hot?.snapshot?.(() => ({ T: T.example ? null : pack() }));
