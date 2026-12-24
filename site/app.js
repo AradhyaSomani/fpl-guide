@@ -240,7 +240,8 @@ function boot(state) {
   drawXI(); drawTeam(); drawSeason(); drawMatches(); drawPlayers(); drawNews(); drawModel(); route();
   $("xi-gw").onchange = drawXI; $("m-gw").onchange = $("tk").onchange = drawMatches; for (const i of ["q", "f-pos", "f-team", "f-max", "f-sort"]) $(i).addEventListener("input", () => { shown = 40; drawPlayers(); }); $("more").onclick = () => { shown += 60; drawPlayers(); };
   $("n-tabs").onclick = e => { const b = e.target.closest("button"); if (b) { nk = b.dataset.k; drawNews(); } };
-  $("load").onsubmit = e => { e.preventDefault(); const id = $("tid").value.replace(/\D/g, ""); if (id) load(id); else say("Enter your team ID first."); };
+  $("load").onsubmit = e => { e.preventDefault(); const v = $("tid").value.trim(), m = v.match(/\/entry\/(\d+)/) || v.match(/^[^\d/]*(\d+)$/); if (m) { $("tid").value = m[1]; load(m[1]); } else say(`${v ? "That doesn't look like a team ID." : "Enter your team ID first."} Tap "How to find your FPL team ID" to see where it is.`); };
+  $("idopen").onclick = () => $("idbox").showModal(); $("id-x").onclick = $("id-ok").onclick = () => { $("idbox").close(); $("tid").focus(); }; $("idbox").onclick = e => { if (e.target === $("idbox")) $("idbox").close(); };
   $("paste-go").onclick = () => { try { applyTeam(FPL.readTeam(JSON.parse($("paste-in").value), by)); applySeason(null); $("paste-in").value = ""; } catch (x) { say(x instanceof SyntaxError ? "That doesn't look like the whole page. Select all of it, copy, and paste again." : x.message); } };
   $("bank").onchange = () => { const v = parseFloat($("bank").value); if (v >= 0) edit(() => T.bank = v); else drawTeam(); }; $("ft").onchange = () => edit(() => T.ft = +$("ft").value);
   $("chip").onchange = () => edit(() => { const v = $("chip").value; for (const g in T.chips) if (T.chips[g] === v && half(D.gws[g]) === half(D.gws[T.g])) delete T.chips[g]; if (v) T.chips[T.g] = v; else delete T.chips[T.g]; });

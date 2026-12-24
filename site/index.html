@@ -18,8 +18,7 @@
 <div class="wrap two"><div><h3>Best cheap picks</h3><div id="xi-cheap"></div></div><div><h3>Injuries to know about</h3><div id="xi-news"></div><p><a href="#news">All news and transfers</a></p></div></div><div class="wrap"><h3>Wildcard squad</h3><p id="wc-sub"></p><div id="wc" class="chips"></div></div></section>
 
 <section id="v-my-team" hidden><div class="stand"><div class="wrap"><div class="row head"><h2 id="tm-title">My team</h2><div class="acct"><span id="acct" role="status"></span><button id="signin" type="button" hidden>Sign in</button><button id="signout" type="button" class="q" hidden>Sign out</button></div></div>
-<p id="tm-sub"></p><details id="teambox"><summary>Load or change your team</summary><form id="load" class="row"><div><label for="tid">FPL team ID</label><input id="tid" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567"></div><button>Load team</button><div><label for="bank">Money in bank (£m)</label><input id="bank" inputmode="decimal" class="s"></div><div><label for="ft">Free transfers</label><select id="ft"><option>1<option>2<option>3<option>4<option>5</select></div></form>
-<p class="note">Your team ID is the number in the address of your Points page on the FPL site.</p>
+<p id="tm-sub"></p><details id="teambox"><summary>Load or change your team</summary><form id="load" class="row"><div><label for="tid">FPL team ID</label><input id="tid" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567"></div><button>Load team</button><div><label for="bank">Money in bank (£m)</label><input id="bank" inputmode="decimal" class="s"></div><div><label for="ft">Free transfers</label><select id="ft"><option>1<option>2<option>3<option>4<option>5</select></div><div id="idline"><button id="idopen" type="button" class="lk" aria-haspopup="dialog">How to find your FPL team ID</button></div></form>
 <div id="paste" hidden><p id="paste-msg"></p><ol><li><a id="paste-link" rel="noopener">Open your picks on the FPL site</a>. It looks like code, which is normal.</li><li>Select all of it and copy.</li><li>Paste it here.</li></ol><label for="paste-in">Copied page</label><textarea id="paste-in" rows="3"></textarea><button id="paste-go" type="button">Use this team</button></div></details>
 <p id="team-msg" role="status"></p><div id="weeks" class="scroll weeks"></div></div>
 <div class="wrap desk"><div><div class="row bar"><p id="tm-help"></p><div class="pick" id="chipbox"><label for="chip">Chip</label><select id="chip"><option value="">None<option value="wc">Wildcard<option value="fh">Free Hit<option value="bb">Bench Boost<option value="tc">Triple Captain</select></div></div><div class="pitch" id="tm-pitch"></div><p><button id="best" type="button" hidden>Back to the best line-up</button></p></div>
@@ -40,6 +39,15 @@
 <section id="v-model" hidden><div class="wrap"><h2 id="a-title">How accurate is it?</h2><div id="acc"></div></div></section>
 </main>
 <footer><div class="wrap"><p id="upd"></p><p>Data from <a href="https://github.com/olbauday/FPL-Core-Insights">FPL Core Insights</a> and <a href="https://github.com/vaastav/Fantasy-Premier-League">vaastav's FPL archive</a>. A free fan site, not affiliated with the Premier League.</p><p><a href="#news">News</a> · <a href="#model">Accuracy</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></div></footer>
+<dialog id="idbox" aria-labelledby="id-t"><div class="row"><h2 id="id-t">How to find your FPL team ID</h2><button type="button" class="q" id="id-x" aria-label="Close">✕</button></div>
+<ol>
+<li><strong>Use your browser, not the FPL app.</strong> The app doesn't reliably show your ID. Type <span class="eg">fantasy.premierleague.com</span> into the address bar yourself, because tapping a link can open the app instead.</li>
+<li><strong>Sign in</strong> with the account you use for your squad.</li>
+<li><strong>Open Points.</strong> Pick Team, then Gameweek History, works too.</li>
+<li><strong>Look at the full address.</strong> On a phone, tap the address bar once, because it usually shows only the site's name.</li>
+<li><strong>Copy the number after /entry/</strong> in that address. For example, the ID in <span class="eg">fantasy.premierleague.com/entry/<mark>1234567</mark>/event/17</span> is 1234567.</li>
+</ol>
+<p>You can also paste the whole address into the team ID box, and the site will pick out the number.</p><button type="button" id="id-ok">Got it</button></dialog>
 <dialog id="auth" aria-labelledby="au-t"><form id="au-f"><div class="row"><h2 id="au-t">Sign in</h2><button type="button" class="q" id="au-x" aria-label="Close">✕</button></div>
 <p id="au-why">Your team, plans and league picks are saved to your account and open on any device.</p>
 <button type="button" id="au-g">Continue with Google</button><p id="au-or">or use your email</p>
