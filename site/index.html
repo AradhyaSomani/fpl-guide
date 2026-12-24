@@ -11,7 +11,7 @@
 <div class="wrap two"><div><h3>Captain picks</h3><div id="xi-caps"></div></div><div><h3>Best cheap picks</h3><div id="xi-cheap"></div></div></div>
 <div class="wrap"><h3>Wildcard squad</h3><p id="wc-sub"></p><div id="wc" class="chips"></div></div></section>
 
-<section id="v-my-team" hidden><div class="wrap"><div class="row"><h2>My team</h2><div class="acct"><span id="acct" role="status"></span><button id="signin" type="button" hidden>Sign in with Google</button><button id="signout" type="button" class="q" hidden>Sign out</button></div></div>
+<section id="v-my-team" hidden><div class="wrap"><div class="row"><h2>My team</h2><div class="acct"><span id="acct" role="status"></span><button id="signin" type="button" hidden>Sign in</button><button id="signout" type="button" class="q" hidden>Sign out</button></div></div>
 <form id="load" class="row"><div><label for="tid">FPL team ID</label><input id="tid" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567"></div><button>Load team</button><div><label for="bank">Money in bank (£m)</label><input id="bank" inputmode="decimal" class="s"></div><div><label for="ft">Free transfers</label><select id="ft"><option>1<option>2<option>3<option>4<option>5</select></div></form>
 <p class="note">Your team ID is the number in the address of your Points page on the FPL site.</p>
 <div id="paste" hidden><p id="paste-msg"></p><ol><li><a id="paste-link" rel="noopener">Open your picks on the FPL site</a>. It looks like code, which is normal.</li><li>Select all of it and copy.</li><li>Paste it here.</li></ol><label for="paste-in">Copied page</label><textarea id="paste-in" rows="3"></textarea><button id="paste-go" type="button">Use this team</button></div>
@@ -33,4 +33,11 @@
 <section id="v-model" hidden><div class="wrap"><h2 id="a-title">How accurate is it?</h2><div id="acc"></div></div></section>
 </main>
 <footer><div class="wrap"><p id="upd"></p><p>Data from <a href="https://github.com/olbauday/FPL-Core-Insights">FPL Core Insights</a> and <a href="https://github.com/vaastav/Fantasy-Premier-League">vaastav's FPL archive</a>. Not affiliated with the Premier League.</p></div></footer>
+<dialog id="auth" aria-labelledby="au-t"><form id="au-f"><div class="row"><h2 id="au-t">Sign in</h2><button type="button" class="q" id="au-x" aria-label="Close">✕</button></div>
+<p id="au-why">Your team, plans, captains and chips are saved to your account and open on any device.</p>
+<button type="button" id="au-g">Continue with Google</button><p id="au-or">or use your email</p>
+<div id="au-e"><label for="au-m">Email</label><input id="au-m" type="email" autocomplete="email" required></div>
+<div id="au-pw"><label for="au-p" id="au-pl">Password</label><input id="au-p" type="password" autocomplete="current-password" required></div>
+<p id="au-msg" role="alert"></p><button id="au-go">Sign in</button>
+<div class="row" id="au-alt"><button type="button" class="q" id="au-new">Create an account</button><button type="button" class="q" id="au-forgot">Forgot password</button></div></form></dialog>
 <script src="config.js"></script><script src="engine.js"></script><script src="store.js"></script><script src="season.js"></script><script src="app.js"></script></body></html>

@@ -1,7 +1,7 @@
 /* Saves one person's team, plans and history of plans.
-   Hosted site: their Google login, through Supabase. Claude page: their Claude account. Otherwise: this browser only. */
+   Hosted site: their account (Google, or email and password), through Supabase. Claude page: their Claude account. Otherwise: this browser only. */
 (function () {
-  const KEY = "fpl-save", C = window.FPL_CONFIG || {}, st = { mode: "device", who: null, canSignIn: false, note: "Saved on this device only" };
+  const KEY = "fpl-save", C = window.FPL_CONFIG || {}, st = { mode: "device", who: null, canSignIn: false, google: false, email: false, note: "Saved on this device only" };
   let remote = null, loaded = false, timer = null, queued = null, tell = () => {}, sb = null;
   const local = {
     get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
@@ -10,13 +10,17 @@
   };
   const say = n => { st.note = n; tell(st); }, slow = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 
-  async function google() {
+  async function account() {
     await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/supabase-2.120.0.js"; s.onload = ok; s.onerror = no; document.head.append(s); });
-    sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { flowType: "pkce" } }); st.canSignIn = true;
-    const back = new URLSearchParams(location.search), { data } = await sb.auth.getSession();       // also finishes a login that has just come back from Google
+    const back = new URLSearchParams(location.search);       // read before the library tidies the address
+    sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { flowType: "pkce" } });
+    sb.auth.onAuthStateChange(e => { if (e === "PASSWORD_RECOVERY") st.recovery = true; });
+    const on = await slow(fetch(`${C.supabaseUrl}/auth/v1/settings`, { headers: { apikey: C.supabaseKey } }).then(r => r.json()), 6000).then(s => s.external, () => null);   // offer only the ways in that are switched on
+    st.google = on ? !!on.google : true; st.email = on ? !!on.email : true; st.canSignIn = st.google || st.email;
+    const { data } = await sb.auth.getSession();       // also finishes a login that has just come back from Google
     if (back.has("code") || back.has("error")) { history.replaceState(null, "", location.pathname + "#my-team"); dispatchEvent(new Event("hashchange")); }
-    if (!data.session) { say(back.has("error") ? "Google sign-in didn't finish. Try again." : "Saved on this device only"); return null; }
-    const u = data.session.user; st.who = { id: u.id, name: (u.user_metadata && u.user_metadata.full_name) || u.email }; st.mode = "google"; st.place = "your Google login";
+    if (!data.session) { say(back.has("error") ? "Sign-in didn't finish. Try again." : "Saved on this device only"); return null; }
+    const u = data.session.user; st.who = { id: u.id, name: (u.user_metadata && u.user_metadata.full_name) || u.email }; st.mode = "account"; st.place = "your account";
     const ok = r => { if (r.error) throw r.error; return r.data; };
     return { get: async () => { const d = ok(await sb.from("plans").select("data").maybeSingle()); return d && d.data; }, set: async o => ok(await sb.from("plans").upsert({ user_id: u.id, data: o, updated_at: new Date().toISOString() })), del: async () => ok(await sb.from("plans").delete().eq("user_id", u.id)) };
   }
@@ -30,13 +34,18 @@
     clearTimeout(timer); timer = null; if (!queued || !remote || !loaded) return; const o = queued; queued = null;
     try { await slow(remote.set(o), 15000); if (!queued) say(`Saved to ${st.place}`); } catch (e) { console.warn("save failed", e); queued = queued || o; say(`Couldn't reach ${st.place}. Your changes are safe on this device.`); }
   }
+  const SAY = {
+    invalid_credentials: "That email and password don't match an account. If you're new, choose Create an account.", user_already_exists: "That email already has an account. Sign in instead.", email_exists: "That email already has an account. Sign in instead.",
+    weak_password: "Choose a longer password that's harder to guess.", email_address_invalid: "Check the email address.", validation_failed: "Check the email address.", same_password: "That's your current password. Choose a new one.",
+    email_not_confirmed: "Open the link in the email we sent you first.", over_request_rate_limit: "Too many tries. Wait a few minutes.", over_email_send_rate_limit: "Too many emails sent. Try again in an hour.", email_address_not_authorized: "Password reset emails aren't set up on this site yet.",
+  };
   window.Store = {
     state: st, local: () => local.get(),
     /* onState(state) on every change; onRemote(saved) once, when the account's copy is the one to use. */
     async init(onState, onRemote) {
       tell = onState; tell(st);
       try {
-        remote = C.supabaseUrl && C.supabaseKey ? await google() : await claudePage(); if (!remote) return;
+        remote = C.supabaseUrl && C.supabaseKey ? await account() : await claudePage(); if (!remote) return;
         const theirs = await slow(remote.get(), 15000), mine = local.get(), sameOwner = mine && (!mine.owner || mine.owner === st.who.id); loaded = true;
         if (theirs && (!sameOwner || !mine.at || theirs.at >= mine.at)) { local.set(theirs); onRemote(theirs); }
         else if (mine && sameOwner) { queued = { ...mine, owner: st.who.id }; local.set(queued); await push(); }
@@ -45,6 +54,15 @@
       } catch (e) { console.warn("account storage unavailable", e); say(st.who ? `Couldn't reach ${st.place}. Saving on this device for now.` : "Saved on this device only"); }
     },
     save(o) { o.at = new Date().toISOString(); if (st.who) o.owner = st.who.id; local.set(o); if (remote && loaded) { queued = o; say("Saving…"); clearTimeout(timer); timer = setTimeout(push, 700); } },
+    /* Each returns "" when it worked, or what to tell the person. */
+    async withEmail(email, password, create) {
+      const { data, error } = create ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email, password });
+      if (error) return SAY[error.code] || error.message;
+      if (!data.session) return "Your account is ready. Open the link in the email we sent you, then sign in.";
+      location.reload(); return "";
+    },
+    async forgot(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); return error ? SAY[error.code] || "The reset email couldn't be sent. Try again later." : "If that email has an account, a reset link is on its way. Open it in this browser."; },
+    async newPassword(password) { const { error } = await sb.auth.updateUser({ password }); if (!error) st.recovery = false; return error ? SAY[error.code] || error.message : ""; },
     signIn: () => sb && sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }).then(r => { if (r.error) say("Google sign-in didn't start. Try again."); }),
     async signOut() { await push(); if (sb) await sb.auth.signOut(); local.clear(); location.reload(); },
     async erase() { queued = null; clearTimeout(timer); if (remote) await remote.del(); local.clear(); },

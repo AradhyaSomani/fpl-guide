@@ -188,6 +188,23 @@ function drawModel() {
 /* ---------- start ---------- */
 const VIEWS = ["best-xi", "my-team", "matches", "players", "news", "model"];
 function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : VIEWS[0]; VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); }
+/* Sign-in box. in: sign in, up: new account, forgot: ask for a reset link, new: choose a new password after opening that link. */
+let av = "in";
+function authView(v) {
+  av = v; const s = Store.state, mail = v !== "new", pw = v !== "forgot";
+  $("au-t").textContent = { in: "Sign in", up: "Create an account", forgot: "Reset your password", new: "Choose a new password" }[v]; $("au-go").textContent = { in: "Sign in", up: "Create account", forgot: "Email me a reset link", new: "Save password" }[v];
+  $("au-g").hidden = !s.google || !mail || v === "forgot"; $("au-or").hidden = $("au-g").hidden || !s.email; $("au-why").hidden = v === "forgot" || v === "new"; $("au-e").hidden = !mail || !s.email; $("au-pw").hidden = !pw || !s.email; $("au-go").hidden = $("au-alt").hidden = !s.email; $("au-alt").hidden ||= v === "new";
+  $("au-m").disabled = $("au-e").hidden; $("au-p").disabled = $("au-pw").hidden; $("au-p").minLength = v === "in" ? 0 : 8; $("au-p").autocomplete = v === "in" ? "current-password" : "new-password"; $("au-pl").textContent = v === "in" ? "Password" : "Password, at least 8 characters";
+  $("au-new").textContent = v === "in" ? "Create an account" : "I already have an account"; $("au-forgot").hidden = v !== "in"; $("au-msg").textContent = ""; if (!$("auth").open) $("auth").showModal();
+}
+function signInBox() {
+  $("signin").onclick = () => authView("in"); $("au-x").onclick = () => $("auth").close(); $("au-g").onclick = () => Store.signIn(); $("au-new").onclick = () => authView(av === "in" ? "up" : "in"); $("au-forgot").onclick = () => authView("forgot");
+  $("au-f").onsubmit = async e => {
+    e.preventDefault(); const m = $("au-m").value.trim(), p = $("au-p").value, v = av; $("au-go").disabled = true; $("au-msg").textContent = "Working…"; let r;
+    try { r = v === "forgot" ? await Store.forgot(m) : v === "new" ? await Store.newPassword(p) : await Store.withEmail(m, p, v === "up"); } catch (x) { r = "Couldn't reach the sign-in service. Check your connection and try again."; }
+    $("au-go").disabled = false; $("au-msg").textContent = r; if (!r) $("auth").close();
+  };
+}
 function boot(state) {
   by = new Map(D.players.map(p => [p.id, p])); W = Math.min(6, D.gws.length);
   for (const m of D.matches) { const g = D.gws.indexOf(m.gw); (teamFix[m.h + g] ??= []).push({ opp: m.a, home: 1, gf: m.hg, ga: m.ag }); (teamFix[m.a + g] ??= []).push({ opp: m.h, home: 0, gf: m.ag, ga: m.hg }); }
@@ -223,11 +240,11 @@ function boot(state) {
   $("auto").onclick = () => busy($("auto"), () => { const r = FPL.plan(T.ids.map(i => by.get(i)), T.bank, T.ft, D.players, W, { hits: $("hits").checked, sell: T.sell }); sel = null; edit(() => { T.moves = r.steps.flatMap(s => s.moves.map(m => ({ g: s.g, ...m }))); T.chips = {}; T.lines = {}; }); });
   $("wild").onclick = () => busy($("wild"), () => { const g = T.g; sel = null; edit(() => { T.moves = T.moves.filter(m => m.g !== g); delete T.lines[g]; const r = replay()[g], n = FPL.wild(r.squad, r.bank, D.players, g, Math.min(D.gws.length, g + 5), T.sell); T.moves.push(...n.map(m => ({ g, ...m }))); }); });
   $("undo").onclick = () => { if (past.length) { T = JSON.parse(past.pop()); sel = null; keep(); drawTeam(); } }; $("clear").onclick = () => { sel = null; edit(() => { T.moves = []; T.chips = {}; T.lines = {}; }); };
-  $("signin").onclick = () => Store.signIn(); $("signout").onclick = () => Store.signOut();
+  signInBox(); $("signout").onclick = () => Store.signOut();
   $("erase").onclick = async () => { const b = $("erase"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete everything saved"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Delete my saved data"; }, 5000); return; } try { await Store.erase(); T = { ...blank(), ...example() }; past = []; SE = null; sel = null; back = null; drawTeam(); drawSeason(); b.dataset.sure = ""; b.textContent = "Delete my saved data"; } catch (e) { say("Your saved data couldn't be deleted. Try again."); } };
   /* Start with whatever is saved, then let the account's copy take over, then refresh the squad itself from FPL. */
   const fresh = () => { if (MINE && (T.example || String(T.id) === String(MINE.id))) load(String(MINE.id), true); else if (T.id) { $("tid").value = T.id; load(String(T.id), true); } };
-  Store.init(s => { $("acct").textContent = s.who && s.who.name ? `${s.who.name}. ${s.note}` : s.note; $("signin").hidden = !s.canSignIn || !!s.who; $("signout").hidden = s.mode !== "google"; }, theirs => { const u = unpack(theirs); if (u) { T = u; past = []; } else if (!theirs) T = { ...blank(), ...example() }; sel = null; drawTeam(); fresh(); });
+  Store.init(s => { $("acct").textContent = s.who && s.who.name ? `${s.who.name}. ${s.note}` : s.note; $("signin").hidden = !s.canSignIn || !!s.who; $("signout").hidden = s.mode !== "account"; if (s.recovery && !$("auth").open) authView("new"); }, theirs => { const u = unpack(theirs); if (u) { T = u; past = []; } else if (!theirs) T = { ...blank(), ...example() }; sel = null; drawTeam(); fresh(); });
   fresh();
   addEventListener("hashchange", () => { route(); scrollTo(0, 0); showNext(); }); document.fonts?.ready.then(showNext);
   self.claude?.hot?.snapshot?.(() => ({ T: T.example ? null : pack() }));
