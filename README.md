@@ -3,8 +3,8 @@
 - `engine/` trains the models and writes `site/data.json` (`data.py` loads, `goals.py` goals for/against, `points.py` player points, `solver.py` best squads, `predict.py` runs it all, `news.py` news and injury changes, `evaluate.py` the accuracy test).
 - `site/` is the website. `engine.js` has the transfer and planning logic, `season.js` looks back at past gameweeks, `store.js` saves each person's plans, `friends.js` is the League page and `league.js` its points rules, `app.js` runs everything else, and `api/` has the team, history and match lookups. `vercel.json` holds the security settings.
 - `serve.mjs` runs the site on your own computer: `node serve.mjs`.
-- `refresh.sh` updates everything. `setup/daily.yml` runs it every day on GitHub, once you have put it in place (step 2 in `SETUP.md`).
-- `SETUP.md` has the steps for GitHub, Vercel and sign-in. `schema.sql` sets up the database for sign-in, saved plans and friends leagues.
+- `refresh.sh` updates everything. `.github/workflows/daily.yml` runs it every day on GitHub (`setup/daily.yml` is a spare copy).
+- `schema.sql` sets up the database for sign-in, saved plans and friends leagues.
 - If a download is damaged, `predict.py` refuses to save it and the site keeps yesterday's predictions.
 
 ## What the model predicts

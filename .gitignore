@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 # Your own team, for the copy on your computer. Left out so the public site does not open on it.
 site/team.json
+# Private setup notes
+SETUP.md
