@@ -25,17 +25,20 @@ def build(D, today):
     M, gw = D["matches"], D["next_gw"]; S = data.LIVE; hist = points.add_team(points.add_targets(D["players"]), M)
     s = data.freshen(D["snaps"][max(D["done"])]); pl = D["live_players"].set_index("player_id")
     cur = s[(s.status != "u") & s.id.isin(pl.index)].copy()
-    cur["code"] = cur.id.map(pl.player_code); cur["pos"] = cur.id.map(pl.position).map(data.POS); cur["team"] = cur.id.map(pl.team_code); cur["avail"] = data.availability(cur)
+    cur["code"] = cur.id.map(pl.player_code); cur["pos"] = cur.id.map(pl.position).map(data.POS); cur["team"] = cur.id.map(pl.team_code); cur["avail"] = data.availability(cur); cur = cur.join(data.takers(cur))
     goals = GoalsModel().fit(M, S, gw); F = M[(M.season == S) & M.gw.between(gw, min(38, gw + HORIZON - 1))].copy(); F["ph"], F["pa"] = goals.predict(F)
-    now = pd.DataFrame(dict(season=S, gw=gw, match="next", kickoff=F.kickoff.min(), code=cur.code, name=cur.web_name, pos=cur.pos, team=cur.team, opp=0, home=0, value=cur.now_cost, own=cur.selected_by_percent, avail=cur.avail))
+    now = pd.DataFrame(dict(season=S, gw=gw, match="next", kickoff=F.kickoff.min(), code=cur.code, name=cur.web_name, pos=cur.pos, team=cur.team, opp=0, home=0, value=cur.now_cost, own=cur.selected_by_percent, avail=cur.avail, pen=cur.pen, corner=cur.corner))
     now["t"] = hist[hist.season == S].t.iloc[0] // 100 * 100 + gw
-    H, f = points.history(pd.concat([hist, now], ignore_index=True)); train = points.finish(H[H.match != "next"]); live = H[H.match == "next"]
+    H, f = points.history(pd.concat([hist, now], ignore_index=True)); L = points.tables(hist); train = points.finish(points.add_tables(H[H.match != "next"], L)); live = H[H.match == "next"]
     model = points.PointsModel(f).fit(train)
     side = pd.concat([F.assign(team=F.home, opp=F.away, h=1, xgf=F.ph, xga=F.pa), F.assign(team=F.away, opp=F.home, h=0, xgf=F.pa, xga=F.ph)])[["gw","match","kickoff","team","opp","h","xgf","xga"]].rename(columns={"h": "home"})
     X = live.drop(columns=["gw","match","kickoff","opp","home","xgf","xga"]).merge(side, on="team")
     info = cur.set_index("code"); back = {c: return_date(n, today) for c, n in info.news.items()}
     X["avail"] = [avail_for(info.loc[c], g - gw, k, back[c]) for c, g, k in zip(X.code, X.gw, X.kickoff)]
-    fresh = X.match; X = points.finish(X); X["gw"] = X.gw.astype(int); return model.predict(X), F, goals, cur, gw, len(train)
+    # later weeks: "just back from injury" follows our own forecast of who is out
+    a = X.drop_duplicates(["code", "gw"]).pivot(index="code", columns="gw", values="avail"); a[gw - 1] = live.set_index("code").av_l1; a = a.sort_index(axis=1).ffill(axis=1); k = pd.MultiIndex.from_frame(X[["code", "gw"]]); late = (X.gw > gw).to_numpy()
+    X["av_l1"] = np.where(late, a.shift(1, axis=1).stack().reindex(k).to_numpy(), X.av_l1); X["av_l3"] = np.where(late, a.shift(1, axis=1).T.rolling(3, min_periods=1).mean().T.stack().reindex(k).to_numpy(), X.av_l3)
+    X = points.finish(points.add_tables(X, L)); X["gw"] = X.gw.astype(int); return model.predict(X), F, goals, cur, gw, len(train)
 
 def outcome(h, a, n=11):
     p = np.outer(poisson.pmf(range(n), h), poisson.pmf(range(n), a))     # chance of home win, draw, away win
@@ -54,14 +57,14 @@ def export(D, out, acc=None):
     today = dt.datetime.now(dt.timezone.utc).date(); R, F, goals, cur, gw, n = build(D, today); gws = sorted(int(g) for g in F.gw.unique())
     T = D["teams"][D["teams"].season == data.LIVE].set_index("code"); short = T.short_name.to_dict(); r2 = lambda v: round(float(v), 2)
     piv = R.pivot_table(index="code", columns="gw", values="xpts", aggfunc="sum").reindex(columns=gws).fillna(0)
-    first = R[R.gw == gw].groupby("code").agg(m=("xmins","sum"), xg=("xg","sum"), xa=("xa","sum"), cs=("cs","sum"), dc=("p_dc","sum"), sv=("saves","sum"), b=("xbonus","sum"), xgc=("xga","sum"))
+    first = R[R.gw == gw].groupby("code").agg(m=("xmins","sum"), xg=("xg","sum"), xa=("xa","sum"), cs=("cs","sum"), dc=("p_dc","sum"), sv=("saves","sum"), b=("xbonus","sum"), xgc=("xga","sum"), ch=("chances","sum"))
     L = D["players"][D["players"].season == data.LIVE]; tot = L.groupby("code").total_points.sum(); l5 = L[L.gw > gw - 6].groupby("code").total_points.sum() / 5
     players = []
     for _, c in cur.iterrows():
         if c.code not in piv.index: continue
         a = first.loc[c.code] if c.code in first.index else pd.Series(0, first.columns)
         players.append(dict(id=int(c.id), name=c.web_name, full=f"{c.first_name} {c.second_name}", team=short[c.team], pos=c.pos, price=float(c.now_cost), own=float(c.selected_by_percent), st=c.status, news="" if pd.isna(c.news) else c.news,
-            pts=int(tot.get(c.code, 0)), form=r2(l5.get(c.code, 0)), x=[r2(v) for v in piv.loc[c.code]], mins=round(float(a.m)), xg=r2(a.xg), xa=r2(a.xa), cs=r2(a.cs), dc=r2(a.dc), sv=r2(a.sv), bonus=r2(a.b), xgc=r2(a.xgc)))
+            pts=int(tot.get(c.code, 0)), form=r2(l5.get(c.code, 0)), x=[r2(v) for v in piv.loc[c.code]], mins=round(float(a.m)), xg=r2(a.xg), xa=r2(a.xa), cs=r2(a.cs), dc=r2(a.dc), sv=r2(a.sv), bonus=r2(a.b), xgc=r2(a.xgc), ch=r2(a.ch)))
     matches = []
     for _, m in F.sort_values("kickoff").iterrows():
         p = outcome(m.ph, m.pa); matches.append(dict(gw=int(m.gw), ko=m.kickoff.isoformat(), h=short[m.home], a=short[m.away], hg=r2(m.ph), ag=r2(m.pa), p=p, hcs=r2(np.exp(-m.pa)), acs=r2(np.exp(-m.ph))))

@@ -16,6 +16,7 @@ CACHE = os.environ.get("FPL_CACHE", "/tmp/fpl_cache")
 PAST = ["2022-23", "2023-24", "2024-25", "2025-26"]
 LIVE, LIVE_DIR = "2026-27", "2026-2027"
 PREV, PREV_DIR = "2025-26", "2025-2026"
+STAT_DIRS = {"2024-25": "2024-2025", PREV: PREV_DIR, LIVE: LIVE_DIR}     # seasons with shot, chance and tackle counts
 V = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data"
 CORE = "https://codeload.github.com/olbauday/FPL-Core-Insights/tar.gz/refs/heads/main"
 NUM = ["minutes","starts","total_points","goals_scored","assists","clean_sheets","goals_conceded","own_goals",
@@ -36,12 +37,13 @@ def download(fresh_live=False):
         for f in ["gws/merged_gw.csv", "teams.csv", "fixtures.csv", "players_raw.csv"]:
             _get(f"{V}/{s}/{f}", f"{CACHE}/{s}/{os.path.basename(f)}")
     tgz = _get(CORE, f"{CACHE}/core.tgz", fresh_live)
-    root = f"{CACHE}/core"; stamp = f"{root}/.done"
+    root = f"{CACHE}/core"; stamp = f"{root}/.done2"
     if os.path.exists(stamp) and os.path.getmtime(stamp) >= os.path.getmtime(tgz): return f"{root}/data/{LIVE_DIR}"
     with tarfile.open(tgz) as t:
         for m in t:
             parts = m.name.split("/", 1)
-            keep = f"data/{LIVE_DIR}/" in m.name or (f"data/{PREV_DIR}/" in m.name and (m.name.endswith("player_gameweek_stats.csv") or m.name.endswith(f"{PREV_DIR}/players.csv")))
+            keep = f"data/{LIVE_DIR}/" in m.name or (f"data/{PREV_DIR}/" in m.name and m.name.endswith(("player_gameweek_stats.csv", "playermatchstats.csv", "matches.csv", f"{PREV_DIR}/players.csv"))) \
+                or m.name.endswith(tuple(f"data/2024-2025/{x}/{x}.csv" for x in ("playermatchstats", "matches", "players", "playerstats")))
             if not m.isfile() or len(parts) < 2 or not keep or not m.name.endswith(".csv"): continue
             if "By Tournament" in m.name or ".." in m.name: continue
             out = os.path.join(root, parts[1]); os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -131,19 +133,40 @@ def freshen(s):
     s = s.copy(); m = s.id.isin(e.index); k = s.id[m]
     s["news"] = s.news.astype(object)
     s.loc[m, "status"] = k.map(e.status); s.loc[m, "news"] = k.map(e.news.replace("", np.nan)); s.loc[m, "now_cost"] = k.map(e.now_cost) / 10
+    for c in ORDER: s.loc[m, c] = k.map(pd.to_numeric(e[c]))
     s.loc[m, "chance_of_playing_next_round"] = k.map(pd.to_numeric(e.chance_of_playing_next_round)); s.loc[m, "selected_by_percent"] = k.map(pd.to_numeric(e.selected_by_percent))
     print("flags and prices taken live from FPL for", int(m.sum()), "players"); return s
 
+ORDER = ["penalties_order", "corners_and_indirect_freekicks_order"]
+def takers(s): return pd.DataFrame({k: pd.to_numeric(s[c], errors="coerce").fillna(9).clip(upper=4) for k, c in zip(("pen", "corner"), ORDER)}, index=s.index)     # 1 = first choice, 4 = not a taker
+
 def flags(root):
-    """Availability as shown after gameweek w, i.e. what was known going into w+1. Keyed (season, gw, code)."""
-    out = []
+    """Availability and set-piece order as shown after gameweek w, i.e. what was known going into w+1. Keyed (season, gw, code)."""
+    d = root.replace(LIVE_DIR, "2024-2025"); pl = pd.read_csv(f"{d}/players/players.csv"); x = pd.read_csv(f"{d}/playerstats/playerstats.csv", low_memory=False)
+    out = [pd.DataFrame(dict(season="2024-25", gw=x.gw + 1, code=x.id.map(dict(zip(pl.player_id, pl.player_code))), avail=availability(x))).join(takers(x))]
     for s, d in ((PREV, root.replace(LIVE_DIR, PREV_DIR)), (LIVE, root)):
         pl = pd.read_csv(f"{d}/players.csv"); code = dict(zip(pl.player_id, pl.player_code))
         for w in range(1, 38):
             f = f"{d}/By Gameweek/GW{w}/player_gameweek_stats.csv"
             x = pd.read_csv(f) if os.path.exists(f) else []
-            if len(x): out.append(pd.DataFrame(dict(season=s, gw=w + 1, code=x.id.map(code), avail=availability(x))))
+            if len(x): out.append(pd.DataFrame(dict(season=s, gw=w + 1, code=x.id.map(code), avail=availability(x))).join(takers(x)))
     return pd.concat(out).dropna().drop_duplicates(["season", "gw", "code"])
+
+STATS = ["shots", "sot", "box", "chances", "pens", "actions"]
+def match_stats(root, M):
+    """Shots, touches in the box, chances created, penalties and defensive actions per player per league match, since 2024-25."""
+    out = []
+    for s, d in STAT_DIRS.items():
+        r = root.replace(LIVE_DIR, d); old = s == "2024-25"
+        files = lambda n: [f"{r}/{n}/{n}.csv"] if old else [f for f in (f"{r}/By Gameweek/GW{w}/{n}.csv" for w in range(1, 39)) if os.path.exists(f)]
+        read = lambda n: pd.concat([x for x in (pd.read_csv(f, low_memory=False) for f in files(n)) if len(x)]).drop_duplicates(["match_id"] if n == "matches" else ["match_id", "player_id"])
+        m = read("matches"); m = m if old else m[m.tournament == "prem"]; x = read("playermatchstats"); x = x[pd.to_numeric(x.minutes_played, errors="coerce") > 0].merge(m[["match_id", "home_team", "away_team"]], on="match_id")
+        x["code"] = x.player_id.map(pd.read_csv(f"{r}/players/players.csv" if old else f"{r}/players.csv").set_index("player_id").player_code)
+        n = lambda c: pd.to_numeric(x[c], errors="coerce").fillna(0) if c in x else 0.0     # the source leaves zeros blank this season
+        x = x.assign(season=s, home=x.home_team.astype(int), away=x.away_team.astype(int), sh=n("total_shots"), sot=n("shots_on_target"), box=n("touches_opposition_box"), chances=n("chances_created"), pens=n("penalties_scored") + n("penalties_missed"),
+            cbit=n("clearances") + n("blocks") + n("interceptions") + (n("tackles") if x.get("tackles", pd.Series(dtype=float)).notna().any() else n("tackles_won")), rec=n("recoveries"))
+        out.append(x[["season", "home", "away", "code", "sh", "sot", "box", "chances", "pens", "cbit", "rec"]].rename(columns={"sh": "shots"}))
+    return pd.concat(out).merge(M[["season", "home", "away", "match"]].astype({"home": int, "away": int}), on=["season", "home", "away"]).drop(columns=["season", "home", "away"])
 
 def load(fresh_live=False):
     root = download(fresh_live)
@@ -162,7 +185,11 @@ def load(fresh_live=False):
     M["hxg"] = M.match.map(xg[1]); M["axg"] = M.match.map(xg[0])
     fin = M.finished.astype(str).str.lower().eq("true"); M["finished"] = fin & M.hg.notna()
     P = P.merge(flags(root), on=["season", "gw", "code"], how="left")
-    return dict(players=P.sort_values(["t", "kickoff"]).reset_index(drop=True), matches=M.sort_values("kickoff").reset_index(drop=True),
+    P = P.merge(match_stats(root, M), on=["match", "code"], how="left"); known = P.season.isin(list(STAT_DIRS))
+    P["actions"] = P.cbit + P.rec * (P.pos != "DEF")                # what FPL counts: defenders get no credit for recoveries
+    for c in STATS: P.loc[known & P[c].isna(), c] = 0.0
+    first = (P.season == "2024-25") & (P.pos != "GKP"); P.loc[first, "defensive_contribution"] = P.actions[first]     # FPL only began counting in 2025-26, where this sum matches its own figure
+    return dict(players=P.drop(columns=["cbit", "rec"]).sort_values(["t", "kickoff"]).reset_index(drop=True), matches=M.sort_values("kickoff").reset_index(drop=True),
                 teams=T, snaps=snaps, live_players=pl, done=done, root=root, next_gw=max(done) + 1)
 
 if __name__ == "__main__":

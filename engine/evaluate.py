@@ -1,5 +1,5 @@
 """Honest accuracy test: for every gameweek, predict using only what was known before its deadline."""
-import json, sys
+import json, multiprocessing as mp
 import numpy as np, pandas as pd
 import data, points
 from scipy.stats import spearmanr
@@ -21,11 +21,23 @@ def report(B):
     cap = {k: round(float(np.mean([x.nlargest(1, k).y.mean() for _, x in g.groupby("gw")])), 2) for k in ks}
     out["average points of top-15 picks"] = top; out["average points of top pick"] = cap; return out
 
+def parts(B):
+    """Each prediction on its own, for players who played: how much of the ordinary guess's error it removes (squared error; 0% = no better)."""
+    B = B[(B.gw > 1) & (B.minutes > 0)]; q = 1 / B.p_play.clip(lower=.02); out = B[B.pos != "GKP"]; gk = B[B.pos == "GKP"]; side = gk[gk.minutes >= 90]; full = B[(B.minutes >= 60) & B.pos.isin(["GKP", "DEF", "MID"])]; dc = out[out.dc_hit.notna() & (out.p_dc > 0)]; m = lambda d: d.minutes_e12.fillna(0) / 90
+    J = [("Goals (xG)", out, out.xg * q, out.expected_goals_p90 * m(out), out.expected_goals), ("Assists (xA)", out, out.xa * q, out.expected_assists_p90 * m(out), out.expected_assists), ("Chances created", out, out.chances * q, out.chances_p90 * m(out), out.y_chances),
+         ("Goals conceded", side, side.xga, None, side.y_conceded), ("Clean sheets", full, full.cs / full.p60.clip(lower=.02), None, full.clean_sheets), ("Defensive points (defcon)", dc, dc.p_dc * q, dc.dc_hit_base, dc.dc_hit), ("Saves", gk, gk.saves * q, gk.saves_p90 * m(gk), gk.y_saves), ("Bonus", B, B.xbonus * q, B.bonus_p90 * m(B), B.bonus)]
+    r = []
+    for name, d, p, base, y in J:
+        ok = y.notna(); y = y[ok].astype(float); p = p.reindex(y.index).astype(float); b = pd.Series(y.mean(), y.index) if base is None else base.reindex(y.index).fillna(0).astype(float)
+        e = lambda x: float(((x - y) ** 2).mean()); r.append(dict(name=name, n=len(y), predicted=round(float(p.mean()), 3), actual=round(float(y.mean()), 3), gain=round(100 * (1 - e(p) / e(b)), 1), corr=round(float(np.corrcoef(p, y)[0, 1]), 3)))
+    return r
+
+def one(s): return s, points.backtest(P, f, s)
+
 if __name__ == "__main__":
     D = data.load(); P, f = points.table(D); res = {}
-    P.to_pickle("/tmp/table.pkl")
-    for s in ("2025-26", "2026-27"):
-        B = points.backtest(P, f, s); B.to_pickle(f"/tmp/bt_{s}.pkl"); res[s] = report(B); print(s); print(json.dumps(res[s], indent=1))
-        pl = B[B.minutes > 0]
-        print("components (predicted vs actual sum):", {k: (round(B[a].sum()), round(B[b].sum())) for k, a, b in (("xg","xg","expected_goals"),("xa","xa","expected_assists"),("bonus","xbonus","bonus"),("dc","p_dc","dc_hit"),("cs","cs","clean_sheets"))}, "p_play", round(B.p_play.mean(),3), round((B.minutes>0).mean(),3))
+    with mp.get_context("fork").Pool(2) as pool: runs = dict(pool.map(one, ["2025-26", "2026-27"], chunksize=1))
+    for s, B in runs.items():
+        B = B.reset_index(drop=True); B.to_pickle(f"/tmp/bt_{s}.pkl"); res[s] = report(B); res[s]["parts"] = parts(B); print(s); print(json.dumps(res[s], indent=1)); x = B[B.gw > 1]
+        print("playing: predicted", round(x.p_play.mean(), 3), "actual", round((x.minutes > 0).mean(), 3), "right call", round(((x.p_play > .5) == (x.minutes > 0)).mean(), 3))
     json.dump(res, open("/tmp/accuracy.json", "w"))

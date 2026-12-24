@@ -159,7 +159,7 @@ function drawMatches() {
 
 /* ---------- players ---------- */
 let shown = 40;
-const COL = [["x0", "Next GW", p => p.x[0], f1], ["x5", "Next 5", p => near(p, 5), f1], ["price", "Price", p => p.price, v => "£" + f1(v)], ["own", "Owned", p => p.own, v => f1(v) + "%"], ["xg", "xG", p => p.xg, v => v.toFixed(2)], ["xa", "xA", p => p.xa, v => v.toFixed(2)], ["cs", "Clean sheet", p => p.pos === "FWD" ? 0 : p.cs, v => Math.round(v * 100) + "%"], ["xgc", "xGC", p => p.xgc, v => v.toFixed(2)], ["dc", "Def. points", p => p.dc, v => Math.round(v * 100) + "%"], ["bonus", "Bonus", p => p.bonus, v => v.toFixed(2)], ["mins", "Minutes", p => p.mins, v => v], ["pts", "Season pts", p => p.pts, v => v], ["val", "Next 5 per £m", p => near(p, 5) / p.price, v => v.toFixed(2)]];
+const COL = [["x0", "Next GW", p => p.x[0], f1], ["x5", "Next 5", p => near(p, 5), f1], ["price", "Price", p => p.price, v => "£" + f1(v)], ["own", "Owned", p => p.own, v => f1(v) + "%"], ["xg", "xG", p => p.xg, v => v.toFixed(2)], ["xa", "xA", p => p.xa, v => v.toFixed(2)], ["ch", "Chances created", p => p.ch || 0, v => v.toFixed(2)], ["cs", "Clean sheet", p => p.pos === "FWD" ? 0 : p.cs, v => Math.round(v * 100) + "%"], ["xgc", "xGC", p => p.xgc, v => v.toFixed(2)], ["dc", "Defcon chance", p => p.dc, v => Math.round(v * 100) + "%"], ["bonus", "Bonus", p => p.bonus, v => v.toFixed(2)], ["mins", "Minutes", p => p.mins, v => v], ["pts", "Season pts", p => p.pts, v => v], ["val", "Next 5 per £m", p => near(p, 5) / p.price, v => v.toFixed(2)]];
 function drawPlayers() {
   const q = flat($("q").value.trim()), max = parseFloat($("f-max").value) || 99, c = COL.find(c => c[0] === $("f-sort").value);
   const L = D.players.filter(p => (!$("f-pos").value || p.pos === $("f-pos").value) && (!$("f-team").value || p.team === $("f-team").value) && p.price <= max && (!q || flat(p.full + " " + p.name).includes(q))).sort((a, b) => c[2](b) - c[2](a));
@@ -178,11 +178,15 @@ function drawNews() {
 }
 
 /* ---------- accuracy ---------- */
+function partTable(now, last) {
+  if (!now) return ""; const L = new Map((last || []).map(p => [p.name, p])), g = p => p ? (p.gain > 0 ? p.gain.toFixed(1) + "%" : "None") : "";
+  return `<h3>Each prediction on its own</h3><p>How much error the model removes compared with a simple guess: the player's own recent average, or the league average for goals conceded, clean sheets and defensive points. Players who played.</p><div class="scroll"><table><thead><tr><th class="name">Prediction</th><th>Predicted average</th><th>Actual average</th><th>Error removed, this season</th><th>Error removed, last season</th></tr></thead><tbody>${now.map(p => `<tr><td class="name">${p.name}</td><td>${p.predicted.toFixed(2)}</td><td>${p.actual.toFixed(2)}</td><td>${g(p)}</td><td>${g(L.get(p.name))}</td></tr>`).join("")}</tbody></table></div>`;
+}
 function drawModel() {
   const A = D.accuracy; if (!A) return; const a = A["2026-27"], b = A["2025-26"], r = a["regular starters"], t = a["average points of top-15 picks"], rb = b["regular starters"], tb = b["average points of top-15 picks"], NAME = { xpts: "This model", fpl: "FPL's own forecast", form: "Recent form" };
   const bars = (o, ks) => { const m = Math.max(...ks.map(k => o[k])); return `<div class="bars">${ks.map(k => `<span>${NAME[k]}</span><div class="${k === "xpts" ? "me" : ""}" style="width:${o[k] / m * 100}%">${o[k].toFixed(2)}</div>`).join("")}</div>`; }, mae = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k].mae]));
   $("a-title").textContent = "It picks better players than FPL's own forecast";
-  $("acc").innerHTML = `<p>Every past gameweek was predicted using only what was known before its deadline.</p><h3>Average points scored by its top 15 picks this season</h3>${bars(t, ["xpts", "fpl", "form"])}<h3>Average miss per regular starter this season, in points</h3><p>Lower is better. ${r.n.toLocaleString()} predictions.</p>${bars(mae(r, ["xpts", "fpl", "form"]), ["xpts", "fpl", "form"])}<h3>Last season, average points of its top 15 picks</h3>${bars(tb, ["xpts", "form"])}<p>FPL's old forecasts for last season weren't saved properly, so they can't be compared.</p><p>A single player's score is mostly luck in any one week. Expect misses of about two points either way. The value shows over many picks.</p>`;
+  $("acc").innerHTML = `<p>Every past gameweek was predicted using only what was known before its deadline.</p><h3>Average points scored by its top 15 picks this season</h3>${bars(t, ["xpts", "fpl", "form"])}<h3>Average miss per regular starter this season, in points</h3><p>Lower is better. ${r.n.toLocaleString()} predictions.</p>${bars(mae(r, ["xpts", "fpl", "form"]), ["xpts", "fpl", "form"])}<h3>Last season, average points of its top 15 picks</h3>${bars(tb, ["xpts", "form"])}<p>FPL's old forecasts for last season weren't saved properly, so they can't be compared.</p><p>A single player's score is mostly luck in any one week. Expect misses of about two points either way. The value shows over many picks.</p>${partTable(a.parts, b.parts)}`;
 }
 
 /* ---------- start ---------- */
