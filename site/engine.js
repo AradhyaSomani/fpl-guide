@@ -1,0 +1,127 @@
+/* Squad logic used by the page: best XI from 15, legal swaps, transfer suggestions, multi-week plan. No page code in here. */
+(function (root) {
+  const NEED = { GKP: 2, DEF: 5, MID: 5, FWD: 3 }, MIN = { GKP: 1, DEF: 3, MID: 2, FWD: 1 }, ORDER = ["GKP", "DEF", "MID", "FWD"];
+  const BENCH = [0.02, 0.2, 0.08, 0.03];              // how often each bench slot ends up counting (keeper first)
+
+  function lineup(squad, g) {                           // g = index into each player's x[]
+    const by = { GKP: [], DEF: [], MID: [], FWD: [] };
+    for (const p of squad) by[p.pos].push(p);
+    for (const k of ORDER) by[k].sort((a, b) => b.x[g] - a.x[g]);
+    const xi = [], rest = [];
+    for (const k of ORDER) by[k].forEach((p, i) => (i < MIN[k] ? xi : rest).push(p));
+    const gk = rest.filter(p => p.pos === "GKP"), out = rest.filter(p => p.pos !== "GKP").sort((a, b) => b.x[g] - a.x[g]);
+    xi.push(...out.slice(0, 4));
+    const bench = [...gk, ...out.slice(4)];
+    xi.sort((a, b) => ORDER.indexOf(a.pos) - ORDER.indexOf(b.pos) || b.x[g] - a.x[g]);
+    const top = [...xi].sort((a, b) => b.x[g] - a.x[g]);
+    const pts = xi.reduce((s, p) => s + p.x[g], 0) + (top[0] ? top[0].x[g] : 0);
+    return { xi, bench, captain: top[0], vice: top[1], pts, benchPts: bench.reduce((s, p) => s + p.x[g], 0), value: pts + bench.reduce((s, p, i) => s + p.x[g] * (BENCH[i] || 0), 0) };
+  }
+
+  const HIGH = { GKP: 1, DEF: 5, MID: 5, FWD: 3 };
+  /* Can these two swap places? One starter and one sub that keep a legal formation, or two outfield subs changing order. */
+  function canSwap(l, a, b) {
+    const ax = l.xi.includes(a), bx = l.xi.includes(b); if (a === b || (ax && bx)) return false;
+    if (a.pos === "GKP" || b.pos === "GKP") return a.pos === b.pos && ax !== bx;
+    if (!ax && !bx) return true;
+    const [on, off] = ax ? [a, b] : [b, a], n = k => l.xi.filter(p => p.pos === k).length + (off.pos === k) - (on.pos === k);
+    return ORDER.every(k => n(k) >= MIN[k] && n(k) <= HIGH[k]);
+  }
+  /* The user's own line-up: m = { xi, bench, c, v } as ids. Falls back to the best line-up if it no longer fits the squad. */
+  function manual(squad, g, m) {
+    const by = new Map(squad.map(p => [p.id, p])), xi = m.xi.map(i => by.get(i)), bench = m.bench.map(i => by.get(i));
+    if (xi.length !== 11 || bench.length !== squad.length - 11 || [...xi, ...bench].some(p => !p) || !ORDER.every(k => { const n = xi.filter(p => p.pos === k).length; return n >= MIN[k] && n <= HIGH[k]; })) return null;
+    xi.sort((a, b) => ORDER.indexOf(a.pos) - ORDER.indexOf(b.pos)); bench.sort((a, b) => (b.pos === "GKP") - (a.pos === "GKP"));
+    const best = [...xi].sort((a, b) => b.x[g] - a.x[g]), captain = xi.find(p => p.id === m.c) || best[0], vice = xi.find(p => p.id === m.v && p !== captain) || best.find(p => p !== captain);
+    const pts = xi.reduce((s, p) => s + p.x[g], 0) + captain.x[g], benchPts = bench.reduce((s, p) => s + p.x[g], 0);
+    return { xi, bench, captain, vice, pts, benchPts, value: pts, own: true };
+  }
+
+  function check(squad) {
+    const e = [];
+    for (const k of ORDER) { const n = squad.filter(p => p.pos === k).length; if (n !== NEED[k]) e.push(`${n} of ${NEED[k]} ${k}`); }
+    const t = {}; squad.forEach(p => t[p.team] = (t[p.team] || 0) + 1);
+    for (const k in t) if (t[k] > 3) e.push(`${t[k]} players from ${k} (limit 3)`);
+    if (new Set(squad.map(p => p.id)).size !== squad.length) e.push("a player appears twice");
+    return e;
+  }
+
+  const DECAY = 0.95;
+  function horizon(squad, from, to) { let v = 0; for (let g = from; g < to; g++) v += lineup(squad, g).value * DECAY ** (g - from); return v; }
+
+  function pool(players, from, to) {                    // players worth considering: best in each position, overall and per price band
+    const s = p => { let v = 0; for (let g = from; g < to; g++) v += p.x[g] * DECAY ** (g - from); return v; }, out = [];
+    for (const k of ORDER) {
+      const all = players.filter(p => p.pos === k && p.st !== "u").map(p => [s(p), p]).sort((a, b) => b[0] - a[0]), n = k === "GKP" ? 8 : 22, keep = new Set(all.slice(0, n).map(a => a[1]));
+      const band = {}; for (const [, p] of all) { const b = Math.floor(p.price * 2); if ((band[b] = (band[b] || 0) + 1) <= 3) keep.add(p); }
+      out.push(...keep);
+    }
+    return out;
+  }
+
+  /* Best single and double moves for gameweek index `from`, valued over [from, to). Gains exclude any points hit. */
+  function moves(squad, bank, players, from, to, opt = {}) {
+    const P = opt.pool || pool(players, from, to), base = horizon(squad, from, to), have = new Set(squad.map(p => p.id)), lock = new Set(opt.lock || []), ban = new Set(opt.ban || []);
+    const cnt = {}, sell = p => (opt.sell && opt.sell[p.id]) || p.price; squad.forEach(p => cnt[p.team] = (cnt[p.team] || 0) + 1);
+    const cand = [], score = p => { let v = 0; for (let g = from; g < to; g++) v += p.x[g]; return v; };
+    for (const o of squad) { if (lock.has(o.id)) continue; const so = score(o);
+      for (const i of P) if (i.pos === o.pos && !have.has(i.id) && !ban.has(i.id) && (score(i) > so || i.price < o.price)) cand.push({ out: o, in: i, cost: i.price - sell(o), d: score(i) - so }); }
+    const ok = l => { const c = { ...cnt }; let b = bank; for (const m of l) { c[m.out.team]--; c[m.in.team] = (c[m.in.team] || 0) + 1; b -= m.cost; } return b > -1e-6 && l.every(m => c[m.in.team] <= 3); };
+    const apply = l => squad.map(p => { const m = l.find(m => m.out.id === p.id); return m ? m.in : p; });
+    const val = l => ({ moves: l, gain: horizon(apply(l), from, to) - base, bank: bank - l.reduce((s, m) => s + m.cost, 0) });
+    const one = cand.filter(m => ok([m])).map(m => val([m])).filter(r => r.gain > 0.05).sort((a, b) => b.gain - a.gain);
+    let two = [];
+    if (opt.double !== false) {
+      // pair strong upgrades with each other and with money-raising downgrades
+      const up = [...cand].sort((a, b) => b.d - a.d).slice(0, 45), down = cand.filter(m => m.cost < 0).sort((a, b) => (b.d - b.cost * .8) - (a.d - a.cost * .8)).slice(0, 25), L = [...new Set([...up, ...down])], seen = new Set();
+      for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) {
+        const l = [L[a], L[b]]; if (l[0].out === l[1].out || l[0].in === l[1].in || !ok(l)) continue;
+        const key = [l[0].out.id, l[1].out.id].sort() + "|" + [l[0].in.id, l[1].in.id].sort(); if (seen.has(key)) continue; seen.add(key);
+        if (l[0].d + l[1].d > 0) two.push(val(l));
+      }
+      two = two.filter(r => r.gain > 0.05).sort((a, b) => b.gain - a.gain);
+    }
+    return { base, one, two, apply };
+  }
+
+  /* Plan several gameweeks ahead with a beam search. ft = free transfers now; each extra costs 4; up to 5 can be saved. */
+  function plan(squad, bank, ft, players, weeks, opt = {}) {
+    const W = opt.width || 6, P = pool(players, 0, weeks), FTV = 1.2;      // a saved transfer is worth roughly this much later
+    let beam = [{ squad, bank, ft, score: 0, steps: [] }];
+    for (let g = 0; g < weeks; g++) {
+      const next = [];
+      for (const s of beam) {
+        const m = moves(s.squad, s.bank, players, g, weeks, { pool: P, sell: opt.sell }), tries = [{ moves: [], bank: s.bank }, ...m.one.slice(0, 5), ...(s.ft >= 2 || opt.hits ? m.two.slice(0, 5) : [])];
+        for (const t of tries) {
+          const n = t.moves.length, hit = Math.max(0, n - s.ft) * 4; if (hit && !opt.hits) continue;
+          const sq = m.apply(t.moves), l = lineup(sq, g);
+          next.push({ squad: sq, bank: t.bank, ft: Math.min(5, Math.max(0, s.ft - n) + 1), score: s.score + (l.value * DECAY ** g) - hit, steps: [...s.steps, { g, moves: t.moves.map(x => ({ out: x.out.id, in: x.in.id })), hit, pts: l.pts }] });
+        }
+      }
+      const rank = s => s.score + (g < weeks - 1 ? horizon(s.squad, g + 1, weeks) * DECAY ** (g + 1) : 0) + FTV * Math.min(s.ft, 4) * (g < weeks - 1 ? 1 : .6);
+      const seen = new Set(); beam = next.sort((a, b) => rank(b) - rank(a)).filter(s => { const k = s.squad.map(p => p.id).sort().join() + s.ft; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, W);
+    }
+    const b = beam[0], stay = Array.from({ length: weeks }, (_, g) => lineup(squad, g).pts).reduce((a, x) => a + x, 0);
+    return { steps: b.steps, total: b.steps.reduce((s, x) => s + x.pts - x.hit, 0), stay };
+  }
+
+  /* Wildcard: keep making the best one or two changes until nothing helps. Returns [{ out, in }] from the starting squad. */
+  function wild(squad, bank, players, from, to, sell) {
+    let sq = squad, b = bank; const start = new Set(squad.map(p => p.id)), price = {}; squad.forEach(p => price[p.id] = (sell && sell[p.id]) || p.price);
+    for (let k = 0; k < 25; k++) {
+      const m = moves(sq, b, players, from, to, { sell: price }), best = [m.one[0], m.two[0]].filter(Boolean).sort((x, y) => y.gain - x.gain)[0]; if (!best || best.gain < .1) break;
+      sq = m.apply(best.moves); b = best.bank;
+    }
+    const outs = squad.filter(p => !sq.includes(p)), ins = sq.filter(p => !start.has(p.id));
+    return outs.map(o => { const i = ins.findIndex(p => p.pos === o.pos); return { out: o.id, in: ins.splice(i, 1)[0].id }; });
+  }
+
+  /* Read whatever FPL's public pages return for a team: the picks page, or our own /api/team reply. */
+  function readTeam(j, byId) {
+    const picks = j.picks || (j.team && j.team.picks); if (!Array.isArray(picks) || picks.length < 11) throw new Error("That isn't a team's picks page. It should start with {\"active_chip\"");
+    const ids = picks.map(p => +p.element), h = j.entry_history || {};
+    return { ids: ids.filter(i => byId.has(i)), missing: ids.filter(i => !byId.has(i)).length, bank: j.bank != null ? +j.bank : (h.bank || 0) / 10, ft: j.ft || null, name: j.name || null, event: j.event || h.event || null, chip: j.active_chip || null, chips: j.chips || null, sell: j.sell || null, rank: j.rank || h.overall_rank || null };
+  }
+  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, check, horizon, moves, plan, wild, readTeam };
+  if (typeof module !== "undefined") module.exports = api; else root.FPL = api;
+})(typeof self !== "undefined" ? self : this);
