@@ -2,7 +2,7 @@
 import http from "node:http"; import { readFile } from "node:fs/promises"; import { createRequire } from "node:module"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "site"), load = createRequire(import.meta.url), port = process.env.PORT || 4567;
 const HEADERS = JSON.parse(await readFile(path.join(root, "vercel.json"))).headers[0].headers;      // the same protection as the live site
-const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
+const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain", ".png": "image/png", ".woff2": "font/woff2" };
 const decode = s => { try { return decodeURIComponent(s); } catch { return "/"; } };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://localhost"), api = u.pathname.match(/^\/api\/(team|history|matches)$/);
