@@ -53,6 +53,27 @@ def results(D, out):
     J = dict(avg=[int(G.average_entry_score[g]) for g in range(1, last + 1)], fx=fx, players={int(i): dict(n=n, t=S.get(t, ""), p=data.POS[q], x=[None if np.isnan(v) else int(v) for v in x.loc[c]]) for i, c, n, t, q in zip(who.player_id, who.player_code, who.web_name, who.team_code, who.position)})
     json.dump(J, open(out, "w"), ensure_ascii=False, separators=(",", ":"))
 
+def check(J, old=None):
+    """Stops a damaged download from reaching the site. The daily job then fails and yesterday's predictions stay up."""
+    P, M, short = J["players"], J["matches"], {t["short"] for t in J["teams"]}; bad = []
+    def need(ok, what): ok or bad.append(what)
+    num = lambda v: isinstance(v, (int, float)) and np.isfinite(v)
+    need(len(short) == 20 and all(re.fullmatch(r"[A-Z]{3}", s) for s in short), "20 clubs with three-letter codes"); need(len(P) >= 400, f"at least 400 players, got {len(P)}"); need(len({p["id"] for p in P}) == len(P), "each player once")
+    need(all(p["team"] in short and p["pos"] in data.POS.values() and all(map(num, p["x"])) and all(num(p[k]) for k in ("price", "own", "xg", "xa", "cs", "dc", "mins")) for p in P), "every player complete"); need(all(3 <= p["price"] <= 20 for p in P), "prices from 3 to 20")
+    need(all(-1 <= v <= 25 for p in P for v in p["x"]), "expected points from -1 to 25"); top = sorted((p["x"][0] for p in P), reverse=True)[:11]; need(20 <= sum(top) <= 150, f"a believable top 11, got {sum(top):.0f} points")
+    need(all(m["h"] in short and m["a"] in short and .1 <= m["hg"] <= 6 and .1 <= m["ag"] <= 6 and abs(sum(m["p"]) - 1) < .02 for m in M), "believable match forecasts")
+    if old: need(J["gw"] >= old["gw"] or J["season"] != old["season"], f"gameweek {J['gw']} not to be before {old['gw']}"); need(len(P) >= .8 * len(old["players"]), "no sudden loss of players")
+    if bad: raise SystemExit("Not saved, the data looks damaged. Expected: " + "; ".join(bad))
+
+def check_source(D):
+    """The same idea for what comes in: a gameweek with missing minutes or expected goals would quietly pull every prediction down."""
+    P, bad = D["players"], []
+    for g in sorted(D["done"])[-3:]:
+        r = P[(P.season == data.LIVE) & (P.gw == g)]; per = r.groupby("match").agg(on=("minutes", lambda m: (m > 0).sum()), mins=("minutes", "sum"), xg=("expected_goals", "sum"))
+        ok = (per.on >= 20) & (per.mins >= 1600); have = per.xg > 0
+        if len(per) == 0 or ok.mean() < .8 or have.mean() < .5: bad.append(f"gameweek {g}: {int(ok.sum())} of {len(per)} matches have full minutes, {int(have.sum())} have expected goals")
+    if bad: raise SystemExit("Not saved, the player data looks incomplete. " + "; ".join(bad))
+
 def export(D, out, acc=None):
     today = dt.datetime.now(dt.timezone.utc).date(); R, F, goals, cur, gw, n = build(D, today); gws = sorted(int(g) for g in F.gw.unique())
     T = D["teams"][D["teams"].season == data.LIVE].set_index("code"); short = T.short_name.to_dict(); r2 = lambda v: round(float(v), 2)
@@ -75,11 +96,12 @@ def export(D, out, acc=None):
     idx = [dict(p, x={g: v for g, v in zip(gws, p["x"])}) for p in players]
     J["best"] = {g: solver.best_squad(idx, [g]) for g in gws}; J["wildcard"] = solver.best_squad(idx, gws[:6])
     if acc and os.path.exists(acc): J["accuracy"] = json.load(open(acc))
+    check(J, json.load(open(out)) if os.path.exists(out) else None)
     os.makedirs(os.path.dirname(out), exist_ok=True); json.dump(J, open(out, "w"), ensure_ascii=False, separators=(",", ":")); return J
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--fresh", action="store_true"); a.add_argument("--out", default="../site/data.json"); a.add_argument("--accuracy", default="../site/accuracy.json"); o = a.parse_args()
-    D = data.load(o.fresh); results(D, os.path.join(os.path.dirname(o.out), "results.json")); J = export(D, o.out, o.accuracy); N = {p["id"]: p for p in J["players"]}
+    D = data.load(o.fresh); check_source(D); J = export(D, o.out, o.accuracy); results(D, os.path.join(os.path.dirname(o.out), "results.json")); N = {p["id"]: p for p in J["players"]}
     print("GW", J["gw"], "players", len(J["players"]), "trained on", J["trained_on"], "rows")
     for p in sorted(J["players"], key=lambda p: -p["x"][0])[:20]: print(p["name"], p["team"], p["pos"], p["price"], p["x"][:4], "xG", p["xg"], "xA", p["xa"], "mins", p["mins"], p["news"])
     for m in J["matches"][:10]: print(m["h"], m["hg"], "-", m["ag"], m["a"], m["p"])

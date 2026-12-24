@@ -1,16 +1,20 @@
 "use strict";
 {
 const $ = i => document.getElementById(i), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])), f1 = v => (Math.abs(v) < .05 ? 0 : +v).toFixed(1), sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
-const KIT = { ARS: ["#d8152a", "#fff"], AVL: ["#7a1f3d", "#9cc9ea"], BOU: ["#c8102e", "#111"], BRE: ["#d8152a", "#fff"], BHA: ["#1455b8", "#fff"], CHE: ["#1c3fa8", "#1c3fa8"], COV: ["#6cb7e8", "#6cb7e8"], CRY: ["#1b4fa8", "#c4122e"], EVE: ["#1a47a5", "#1a47a5"], FUL: ["#fff", "#111"], HUL: ["#f5a01a", "#111"], IPS: ["#2a55b5", "#fff"], LEE: ["#fff", "#ffd400"], LIV: ["#b5121f", "#b5121f"], MCI: ["#7fc0ea", "#7fc0ea"], MUN: ["#cf1020", "#111"], NEW: ["#111", "#fff"], NFO: ["#cc1122", "#fff"], SUN: ["#d8152a", "#fff"], TOT: ["#fff", "#14224f"] };
-const shirt = t => { const [a, b] = KIT[t] || ["#888", "#fff"]; return `<svg viewBox="0 0 46 42" aria-hidden="true"><path d="M15 3 3 9l4 10 5-2v22h22V17l5 2 4-10-12-6c-2 4-14 4-16 0z" fill="${a}" stroke="#0006"/><path d="M3 9l4 10 5-2V5zM43 9l-4 10-5-2V5z" fill="${b}"/><path d="M28 17h6v22h-6z" fill="#0002"/></svg>`; };
+/* Shirts, drawn from each club's usual colours: body, sleeves, collar and cuffs, stripes. */
+const KIT = { ARS: ["#db0f2a", "#fff", "#fff"], AVL: ["#7b1b3a", "#9ccbec", "#9ccbec"], BOU: ["#cf1126", "#cf1126", "#111", "#151515"], BRE: ["#fff", "#d8152a", "#151515", "#d8152a"], BHA: ["#fff", "#1557bd", "#1557bd", "#1557bd"], CHE: ["#1b3fae", "#1b3fae", "#fff"], COV: ["#74bdea", "#74bdea", "#fff"], CRY: ["#1b4fa8", "#1b4fa8", "#fff", "#c8142f"], EVE: ["#14459f", "#14459f", "#fff"], FUL: ["#fff", "#fff", "#151515"], HUL: ["#f5a01a", "#f5a01a", "#151515", "#1b1b1b"], IPS: ["#2453b8", "#fff", "#fff"], LEE: ["#fff", "#fff", "#e8b400"], LIV: ["#bd1020", "#bd1020", "#f3d9a0"], MCI: ["#80c2ec", "#80c2ec", "#fff"], MUN: ["#d0141f", "#d0141f", "#151515"], NEW: ["#fff", "#151515", "#fff", "#151515"], NFO: ["#d1101f", "#d1101f", "#fff"], SUN: ["#fff", "#d8152a", "#151515", "#d8152a"], TOT: ["#fff", "#fff", "#14224f"] };
+const shirt = t => {
+  const [body, arm, trim, stripe] = KIT[t] || ["#8b9a92", "#8b9a92", "#fff"], up = "M17 3c2 4 16 4 18 0l6 3v38H11V6z", left = "M11 6 2 11l4 12 5-2z", right = "M41 6l9 5-4 12-5-2z";
+  return `<svg viewBox="0 0 52 46" aria-hidden="true"><path d="${left}${right}" fill="${arm}"/><path d="${up}" fill="${body}"/>${stripe ? `<path d="M14.5 4.3 17 3l2 1.9V44h-4.5zM24 6h4v38h-4zM37.5 4.3 35 3l-2 1.9V44h4.5z" fill="${stripe}"/>` : ""}<path d="M35 4v40h6V6z" fill="#0002"/><path d="M17 3c2 4 16 4 18 0M6 23l5-2M46 23l-5-2" fill="none" stroke="${trim}" stroke-width="2.2"/><path d="${left}${right}${up}" fill="none" stroke="#0000004d" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+};
 let D, N, by, W, MINE = null, teamFix = {};
 const POSN = { GKP: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" }, CHIP = { wc: "Wildcard", fh: "Free Hit", bb: "Bench Boost", tc: "Triple Captain" };
 const fix = (t, g) => (teamFix[t + g] || []).map(m => m.opp + (m.home ? " (H)" : " (A)")).join(", ") || "no match";
 const near = (p, n) => sum(p.x.slice(0, n), v => v), li = (a, b, n) => `<div class="li"><div><strong>${a}</strong><small>${b}</small></div><div class="n">${n}</div></div>`;
-const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : "div"} class="pl ${o.cls || ""}">${shirt(p.team)}<b>${esc(p.name)}</b><span class="x ${o.cap ? "cap" : ""}">${o.text}${o.cap ? " (C)" : o.vice ? " (V)" : ""}</span><span>${esc(o.fx)}</span></${o.btn ? "button" : "div"}>`;
+const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : "div"} class="pl ${o.cls || ""}">${o.cap ? '<i class="c" title="Captain">C</i>' : o.vice ? '<i class="v" title="Vice-captain">V</i>' : ""}${o.warn ? `<i class="w" title="${esc(o.warn)}">!</i>` : ""}${shirt(p.team)}<b>${esc(p.name)}</b><span class="x">${o.text}</span><small>${esc(o.fx)}</small></${o.btn ? "button" : "div"}>`;
 function pitch(el, l, o) {
-  const c = (p, bench) => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, text: o.show(o.val(p) * m), fx: o.fx(p), cls: [o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
-  el.innerHTML = FPL.ORDER.map(k => `<div class="line">${l.xi.filter(p => p.pos === k).map(p => c(p)).join("")}</div>`).join("") + `<div class="line benchl">${l.bench.map(p => c(p, true)).join("")}</div>`;
+  const c = p => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, warn: p.st && p.st !== "a" ? p.news : "", text: o.show(o.val(p) * m), fx: o.fx(p), cls: [o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
+  el.innerHTML = FPL.ORDER.map(k => `<div class="line">${l.xi.filter(p => p.pos === k).map(c).join("")}</div>`).join("") + `<div class="line benchl">${l.bench.map(c).join("")}</div>`;
 }
 
 const flat = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[øœæłđıßð]/g, c => ({ ø: "o", œ: "oe", æ: "ae", ł: "l", đ: "d", ı: "i", ß: "ss", ð: "d" }[c]));
@@ -21,6 +25,7 @@ function drawXI() {
   $("xi-title").textContent = `Best XI for gameweek ${gw}`; $("xi-sub").textContent = `${f1(l.pts)} expected points with the captain doubled. The 15 cost £${f1(b.cost)}m, inside the £100m budget.`;
   pitch($("xi-pitch"), l, { val: p => p.x[g], show: f1, fx: p => fix(p.team, g) });
   $("xi-caps").innerHTML = [...D.players].sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(esc(p.name), `${p.team}, ${fix(p.team, g)}, owned by ${p.own}%`, f1(p.x[g] * 2))).join("");
+  $("xi-news").innerHTML = D.players.filter(p => p.news && p.st !== "u").sort((a, b) => b.own - a.own).slice(0, 5).map(p => li(esc(p.name), `<span class="flag">${esc(p.news)}</span>`, `<small>${p.own}% own</small>`)).join("");
   $("xi-cheap").innerHTML = D.players.filter(p => p.price <= (p.pos === "MID" || p.pos === "FWD" ? 6 : 5)).sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(esc(p.name), `${POSN[p.pos]}, ${p.team}, £${f1(p.price)}m, ${fix(p.team, g)}`, f1(p.x[g]))).join("");
 }
 
@@ -35,12 +40,19 @@ function pack() {
   const gw = o => Object.fromEntries(Object.entries(o).map(([g, v]) => [D.gws[g], v]));
   return { v: 2, id: T.id, name: T.name, event: T.event, ids: T.ids, bank: T.bank, ft: T.ft, sell: T.sell, used: T.used, moves: T.moves.map(m => ({ gw: D.gws[m.g], out: m.out, in: m.in })), chips: gw(T.chips), lines: gw(T.lines), log: T.log };
 }
+/* Saved plans come back from storage the person controls, so nothing in them is trusted: anything odd is dropped rather than shown. */
 function unpack(o) {
-  if (!o || !Array.isArray(o.ids) || o.ids.length !== 15 || o.example || !o.ids.every(i => by.has(i))) return null;
-  const ix = g => D.gws.indexOf(+g), keepG = x => Object.fromEntries(Object.entries(x || {}).map(([g, v]) => [ix(g), v]).filter(([g]) => g >= 0 && g < W)), first = o.gw || D.gw;
-  const moves = (o.moves || []).map(m => ({ g: o.v === 2 ? ix(m.gw) : ix(first + m.g), out: m.out, in: m.in })).filter(m => m.g >= 0 && m.g < W && by.has(m.in) && by.has(m.out));
-  return { ...blank(), id: o.id || null, name: o.name, event: o.event || null, ids: o.ids, bank: +o.bank || 0, ft: +o.ft || 1, sell: o.sell || {}, used: o.used || [], moves, chips: o.v === 2 ? keepG(o.chips) : {}, lines: keepG(o.lines), log: o.log || {}, example: false };
+  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [], num = (v, lo, hi, or) => typeof v === "number" && v >= lo && v <= hi ? v : or, gwOk = g => Number.isInteger(+g) && +g >= 1 && +g <= 38, known = i => by.has(i), text = v => typeof v === "string" ? v.slice(0, 60) : null;
+  if (!o || o.example || arr(o.ids).length !== 15 || new Set(o.ids).size !== 15 || !o.ids.every(known) || !Object.entries(FPL.NEED).every(([k, n]) => o.ids.filter(i => by.get(i).pos === k).length === n)) return null;
+  const ix = g => D.gws.indexOf(+g), keepG = (x, ok) => Object.fromEntries(Object.entries(obj(x)).map(([g, v]) => [ix(g), v]).filter(([g, v]) => g >= 0 && g < W && ok(v))), first = num(o.gw, 1, 38, D.gw);
+  const moves = arr(o.moves).filter(m => m && known(m.in) && known(m.out) && by.get(m.in).pos === by.get(m.out).pos).map(m => ({ g: o.v === 2 ? ix(m.gw) : ix(first + m.g), out: m.out, in: m.in })).filter(m => m.g >= 0 && m.g < W).slice(0, 90);
+  const line = L => L && arr(L.xi).length === 11 && arr(L.bench).length === 4 && [...L.xi, ...L.bench].every(known);
+  const log = Object.fromEntries(Object.entries(obj(o.log)).filter(([g, v]) => gwOk(g) && v && Number.isFinite(v.x)).map(([g, v]) => [g, { x: v.x, c: num(v.c, 1, 1e6, 0), moves: arr(v.moves).filter(m => Array.isArray(m) && m.length === 2 && m.every(Number.isInteger)).slice(0, 15), chip: CHIP[v.chip] ? v.chip : "" }]));
+  const id = /^[1-9]\d{0,7}$/.test(String(o.id)) && typeof o.id !== "object" ? String(o.id) : null;
+  return { ...blank(), id, name: text(o.name), event: num(o.event, 1, 38, null), ids: [...o.ids], bank: num(o.bank, 0, 100, 0), ft: Math.round(num(o.ft, 1, 5, 1)), sell: Object.fromEntries(Object.entries(obj(o.sell)).filter(([i, v]) => known(+i) && num(v, 1, 30, 0))), used: arr(o.used).filter(u => u && CHIP[u.c] && gwOk(u.gw)).map(u => ({ c: u.c, gw: +u.gw })).slice(0, 10), moves, chips: o.v === 2 ? keepG(o.chips, c => typeof c === "string" && CHIP[c]) : {}, lines: keepG(o.lines, line), log, example: false };
 }
+/* The data files are rebuilt every day from other people's sources. If one ever arrives damaged, show a message instead of a broken or unsafe page. */
+const sound = d => Array.isArray(d.gws) && d.gws.length && d.players.length > 200 && d.teams.length === 20 && d.teams.every(t => /^[A-Z]{3}$/.test(t.short)) && (c => d.players.every(p => Number.isInteger(p.id) && c.has(p.team) && FPL.NEED[p.pos] && p.x.length === d.gws.length && [...p.x, p.price, p.own].every(Number.isFinite)) && d.matches.every(m => c.has(m.h) && c.has(m.a)))(new Set(d.teams.map(t => t.short)));
 function keep() {
   if (T.example) return; const r = replay()[0];
   T.log[D.gw] = { x: Math.round(r.pts * 10) / 10, c: r.l.captain.id, moves: r.moves.map(m => [m.out, m.in]), chip: r.chip };      // the plan as it stands; it freezes once the gameweek passes
@@ -82,12 +94,12 @@ function drawTeam() {
   $("planning").hidden = $("chipbox").hidden = back !== null; $("swap").hidden = true;
   if (back !== null) return drawPast();
   const s = by.get(sel);
-  $("tm-title").textContent = `${T.example ? "Example squad" : T.name || "Your squad"}, gameweek ${gw}`;
+  $("teambox").open ||= T.example; $("tm-title").textContent = `${T.example ? "Example squad" : T.name || "Your squad"}, gameweek ${gw}`;
   $("tm-sub").textContent = `${f1(r.pts)} expected points. ${r.bank < -0.001 ? `£${f1(-r.bank)}m short` : `£${f1(r.bank)}m in the bank`}, ${r.ft} free transfer${r.ft > 1 ? "s" : ""}${r.moves.length ? `, ${r.moves.length} made` : ""}${r.hit ? `, a ${r.hit}-point hit` : ""}.${r.errs.length ? " Problem: " + r.errs.join(", ") + "." : ""}`;
-  $("tm-help").textContent = r.chip === "fh" ? "This is the best Free Hit squad for £100m." : s ? `${s.name} is selected. Tap a highlighted player to swap places, or use the options below the pitch.` : "Tap a player to sub, captain or transfer them.";
+  $("tm-help").textContent = r.chip === "fh" ? "This is the best Free Hit squad for £100m." : s ? `${s.name} is selected. Tap a highlighted player to swap places, or use the panel.` : "Tap a player to sub, captain or transfer them.";
   $("best").hidden = !r.l.own;
   pitch($("tm-pitch"), r.l, { btn: r.chip !== "fh", sel, can: s && r.chip !== "fh" ? p => FPL.canSwap(r.l, s, p) : null, tc: r.chip === "tc", bb: r.chip === "bb", fresh: new Set(r.moves.map(m => m.in)), val: p => p.x[T.g], show: f1, fx: p => fix(p.team, T.g) });
-  if (T.example) say("This is an example made of the most-owned players. Load your own team to replace it.");
+  if (T.example) say("This is an example made of the most-owned players. Load your own team above to replace it.");
   drawPlan(Q, r); drawPlayer(r);
 }
 function drawPast() {
@@ -131,11 +143,11 @@ function drawTargets(r, o) {
 
 /* ---------- loading a team, and its past ---------- */
 function applyTeam(t, o = {}) {
-  if (t.ids.length !== 15) throw new Error(`Only ${t.ids.length} of the 15 players could be matched${t.missing ? `, ${t.missing} may have left the league` : ""}.`);
+  if (t.ids.length !== 15 || new Set(t.ids).size !== 15) throw new Error(`Only ${t.ids.length} of the 15 players could be matched${t.missing ? `, ${t.missing} may have left the league` : ""}.`);
   const same = !T.example && o.id && String(T.id) === String(o.id), set = () => { T = { ...(same ? T : blank()), id: o.id ? String(o.id) : null, ids: t.ids, bank: t.bank, ft: t.ft || (same ? T.ft : 1), sell: t.sell || {}, name: t.name, event: t.event, example: false, used: (t.chips || []).map(c => ({ c: APICHIP[c.name], gw: c.event })).filter(c => c.c) }; if (!same) T.g = 0; };
   sel = null; back = null; if (o.quiet) { set(); keep(); drawTeam(); } else edit(set);
-  $("paste").hidden = true; if (o.id) $("tid").value = o.id;
-  say(`Loaded ${t.name || "your team"}${t.event ? ` as it stood after gameweek ${t.event}` : ""}.${t.ft ? "" : " Check your free transfers above."}${t.chip === "freehit" ? " You played a Free Hit that week, so this may not be your real squad." : ""}${t.sell ? "" : " Selling prices use today's price, so your real budget can be slightly lower."}`);
+  $("paste").hidden = true; $("teambox").open = false; if (o.id) $("tid").value = o.id;
+  say(`Loaded ${t.name || "your team"}${t.event ? ` as it stood after gameweek ${t.event}` : ""}.${t.ft ? "" : " Check your free transfers under 'Load or change your team'."}${t.chip === "freehit" ? " You played a Free Hit that week, so this may not be your real squad." : ""}${t.sell ? "" : " Selling prices use today's price, so your real budget can be slightly lower."}`);
 }
 function applySeason(s) { SE = s && s.weeks && s.weeks.length ? s : null; drawTeam(); showNext(); drawSeason(); }
 function drawSeason() { const el = $("season"); if (SE && R) Season.draw(el, SE, R, { esc, log: T.log, open: gw => { back = gw; sel = null; drawTeam(); $("tm-title").scrollIntoView({ block: "center" }); } }); else el.innerHTML = `<h2>Your season</h2><p>Load a team by its ID to see its past gameweeks, captains, chips and transfers here.</p>`; }
@@ -145,13 +157,13 @@ async function load(id, quiet) {
   if (!quiet) say("Loading…");
   const ask = async f => { const r = await fetch(`api/${f}?id=${id}`), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || "failed"), { said: !!j.error }); return j; };
   try { const [t, s] = await Promise.all([ask("team"), ask("history").catch(() => null)]); applyTeam(FPL.readTeam(t, by), { id, quiet }); applySeason(s); }
-  catch (x) { if (quiet) return; say(x.said || x.message.startsWith("Only") ? x.message : ""); if ($("team-msg").textContent) return; $("paste").hidden = false; $("paste-msg").textContent = "This copy of the site can't contact FPL by itself, so copy the team over:"; $("paste-link").href = `https://fantasy.premierleague.com/api/entry/${id}/event/${D.gw - 1}/picks/`; }
+  catch (x) { if (quiet) return; say(x.said || x.message.startsWith("Only") ? x.message : ""); if ($("team-msg").textContent) return; $("paste").hidden = false; $("teambox").open = true; $("paste-msg").textContent = "This copy of the site can't contact FPL by itself, so copy the team over:"; $("paste-link").href = `https://fantasy.premierleague.com/api/entry/${id}/event/${D.gw - 1}/picks/`; }
 }
 
 /* ---------- matches ---------- */
 function drawMatches() {
   const gw = D.gws[+$("m-gw").value], pc = v => Math.round(v * 100) + "%", nm = Object.fromEntries(D.teams.map(t => [t.short, t.name]));
-  $("m-list").innerHTML = D.matches.filter(m => m.gw === gw).map(m => `<div class="mt"><div class="g"><div>${esc(nm[m.h])}<small>${pc(m.hcs)} clean sheet</small></div><b>${f1(m.hg)}</b><b>${f1(m.ag)}</b><div>${esc(nm[m.a])}<small>${pc(m.acs)} clean sheet</small></div></div><div class="wdl"><i style="width:${m.p[0] * 100}%">${pc(m.p[0])}</i><i style="width:${m.p[1] * 100}%">Draw ${pc(m.p[1])}</i><i style="width:${m.p[2] * 100}%">${pc(m.p[2])}</i></div><small>${new Date(m.ko).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div>`).join("");
+  $("m-list").innerHTML = D.matches.filter(m => m.gw === gw).map(m => `<div class="mt"><p class="when">${new Date(m.ko).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p><div class="g"><div>${shirt(m.h)}${esc(nm[m.h])}<small>${pc(m.hcs)} clean sheet</small></div><b>${f1(m.hg)} – ${f1(m.ag)}</b><div>${shirt(m.a)}${esc(nm[m.a])}<small>${pc(m.acs)} clean sheet</small></div></div><div class="wdl" title="Home win, draw, away win"><i style="width:${m.p[0] * 100}%">${pc(m.p[0])}</i><i style="width:${m.p[1] * 100}%">Draw ${pc(m.p[1])}</i><i style="width:${m.p[2] * 100}%">${pc(m.p[2])}</i></div></div>`).join("");
   const k = $("tk").value, val = (t, g) => sum(teamFix[t + g] || [], m => k === "f" ? m.gf : m.ga), rows = D.teams.map(t => [t, D.gws.map((_, g) => val(t.short, g))]).sort((a, b) => (sum(b[1], v => v) - sum(a[1], v => v)) * (k === "f" ? 1 : -1));
   const col = v => { const z = Math.max(-1, Math.min(1, (v - 1.38) / .75)) * (k === "f" ? 1 : -1), a = Math.round(Math.abs(z) * 75); return `background:color-mix(in srgb,${z > 0 ? "light-dark(#4fc07f,#1c8a4c)" : "light-dark(#ff9a80,#a63a24)"} ${a}%,var(--bg))`; };
   $("ticker").innerHTML = `<tr><th class="name">Club</th>${D.gws.map(g => `<th style="text-align:center">GW${g}</th>`).join("")}<th>Total</th></tr>` + rows.map(([t, v]) => `<tr><td class="name">${esc(t.name)}</td>${v.map((x, g) => `<td style="${col(x)}">${f1(x)}<br><small style="color:inherit">${esc(fix(t.short, g))}</small></td>`).join("")}<td><b>${f1(sum(v, x => x))}</b></td></tr>`).join("");
@@ -190,8 +202,13 @@ function drawModel() {
 }
 
 /* ---------- start ---------- */
-const VIEWS = ["best-xi", "my-team", "matches", "players", "news", "model"];
-function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : VIEWS[0]; VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); }
+const ONLINE = !!(window.FPL_CONFIG || {}).supabaseUrl, VIEWS = ["best-xi", "my-team", "league", "matches", "players", "news", "model"].filter(v => v !== "league" || ONLINE);      // leagues need the shared database
+function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : VIEWS[0]; VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); if (ONLINE) v === "league" ? Friends.open() : Friends.close(); }
+/* Time left to the next deadline, counted down in the header. */
+function clock() {
+  const next = D.gws.find(g => Date.parse(D.deadlines[g]) > Date.now()); if (!next) { $("deadline").textContent = ""; return; } const t = new Date(D.deadlines[next]), m = Math.ceil((t - Date.now()) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
+  $("deadline").innerHTML = `GW${next} deadline <b>${d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m} min`}</b>`; $("deadline").title = t.toLocaleString([], { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+}
 /* Sign-in box. in: sign in, up: new account, forgot: ask for a reset link, new: choose a new password after opening that link. */
 let av = "in";
 function authView(v) {
@@ -214,11 +231,12 @@ function boot(state) {
   for (const m of D.matches) { const g = D.gws.indexOf(m.gw); (teamFix[m.h + g] ??= []).push({ opp: m.a, home: 1, gf: m.hg, ga: m.ag }); (teamFix[m.a + g] ??= []).push({ opp: m.h, home: 0, gf: m.ag, ga: m.hg }); }
   const opt = D.gws.map((g, i) => `<option value="${i}">${g}`).join(""); $("xi-gw").innerHTML = opt; $("m-gw").innerHTML = opt;
   $("f-team").innerHTML += D.teams.map(t => `<option value="${t.short}">${esc(t.name)}`).join(""); $("f-sort").innerHTML = COL.map(c => `<option value="${c[0]}">${c[1]}`).join("");
-  const dl = new Date(D.deadlines[D.gw]), when = dl.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); $("deadline").textContent = `Gameweek ${D.gw} deadline: ${when}`;
+  clock(); setInterval(clock, 30000);
   $("upd").textContent = `Updated ${new Date(D.updated).toLocaleString([], { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.`;
   T = { ...blank(), ...example() }; const saved = unpack(state && state.T) || unpack(Store.local()) || unpack((() => { try { return JSON.parse(localStorage.getItem("fpl-team")); } catch (e) { return null; } })()); if (saved) T = saved;
   const w = D.wildcard; $("wc-sub").textContent = `The best 15 for gameweeks ${D.gws[0]} to ${D.gws[Math.min(5, D.gws.length - 1)]}, costing £${f1(w.cost)}m.`;
   $("wc").innerHTML = w.squad.map(i => by.get(i)).sort((a, b) => FPL.ORDER.indexOf(a.pos) - FPL.ORDER.indexOf(b.pos)).map(p => li(esc(p.name), `${p.team}, £${f1(p.price)}m`, f1(near(p, 6)))).join("");
+  if (ONLINE) Friends.init({ D, by, esc, shirt }); else document.querySelector('nav a[href="#league"]').remove();
   drawXI(); drawTeam(); drawSeason(); drawMatches(); drawPlayers(); drawNews(); drawModel(); route();
   $("xi-gw").onchange = drawXI; $("m-gw").onchange = $("tk").onchange = drawMatches; for (const i of ["q", "f-pos", "f-team", "f-max", "f-sort"]) $(i).addEventListener("input", () => { shown = 40; drawPlayers(); }); $("more").onclick = () => { shown += 60; drawPlayers(); };
   $("n-tabs").onclick = e => { const b = e.target.closest("button"); if (b) { nk = b.dataset.k; drawNews(); } };
@@ -231,6 +249,7 @@ function boot(state) {
     const b = e.target.closest("button"); if (!b) return; const id = +b.dataset.id, r = replay()[T.g], s = by.get(sel);
     if (s && s.id !== id && FPL.canSwap(r.l, s, by.get(id))) { const a = sel; sel = null; sub(a, id); return; }
     sel = sel === id ? null : id; query = ""; drawTeam();
+    if (sel && innerWidth <= 900) { const c = $("tm-pitch").querySelector("[aria-pressed=true]"); if (c) scrollBy({ top: c.getBoundingClientRect().top - 90, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }      // keep the player in view above the panel
   };
   $("p-close").onclick = () => { sel = null; drawTeam(); };
   $("p-cap").onclick = () => own(L => { if (L.v === sel) L.v = L.c; L.c = sel; }); $("p-vice").onclick = () => own(L => { L.v = sel; });
@@ -245,15 +264,18 @@ function boot(state) {
   $("wild").onclick = () => busy($("wild"), () => { const g = T.g; sel = null; edit(() => { T.moves = T.moves.filter(m => m.g !== g); delete T.lines[g]; const r = replay()[g], n = FPL.wild(r.squad, r.bank, D.players, g, Math.min(D.gws.length, g + 5), T.sell); T.moves.push(...n.map(m => ({ g, ...m }))); }); });
   $("undo").onclick = () => { if (past.length) { T = JSON.parse(past.pop()); sel = null; keep(); drawTeam(); } }; $("clear").onclick = () => { sel = null; edit(() => { T.moves = []; T.chips = {}; T.lines = {}; }); };
   signInBox(); $("signout").onclick = () => Store.signOut();
-  $("erase").onclick = async () => { const b = $("erase"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete everything saved"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Delete my saved data"; }, 5000); return; } try { await Store.erase(); T = { ...blank(), ...example() }; past = []; SE = null; sel = null; back = null; drawTeam(); drawSeason(); b.dataset.sure = ""; b.textContent = "Delete my saved data"; } catch (e) { say("Your saved data couldn't be deleted. Try again."); } };
+  $("notice-x").onclick = () => { Store.state.notice = ""; $("notice").hidden = true; };
+  const twice = (b, ask, go, sorry) => b.onclick = async () => { const t = b.dataset.t ||= b.textContent, reset = () => { b.dataset.sure = ""; b.textContent = t; }; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = ask; setTimeout(reset, 5000); return; } try { await go(); reset(); } catch (e) { say(sorry); } };
+  twice($("erase"), "Tap again to delete everything saved", async () => { await Store.erase(); T = { ...blank(), ...example() }; past = []; SE = null; sel = null; back = null; drawTeam(); drawSeason(); }, "Your saved data couldn't be deleted. Try again.");
+  twice($("unaccount"), "Tap again to delete your account for good", async () => { await Store.deleteAccount(); location.reload(); }, "Your account couldn't be deleted. Try again.");
   /* Start with whatever is saved, then let the account's copy take over, then refresh the squad itself from FPL. */
   const fresh = () => { if (MINE && (T.example || String(T.id) === String(MINE.id))) load(String(MINE.id), true); else if (T.id) { $("tid").value = T.id; load(String(T.id), true); } };
-  Store.init(s => { $("acct").textContent = s.who && s.who.name ? `${s.who.name}. ${s.note}` : s.note; $("signin").hidden = !s.canSignIn || !!s.who; $("signout").hidden = s.mode !== "account"; if (s.recovery && !$("auth").open) authView("new"); }, theirs => { const u = unpack(theirs); if (u) { T = u; past = []; } else if (!theirs) T = { ...blank(), ...example() }; sel = null; drawTeam(); fresh(); });
+  Store.init(s => { $("acct").textContent = s.who && s.who.name ? `${s.who.name}. ${s.note}` : s.note; $("signin").hidden = !s.canSignIn || !!s.who; $("signout").hidden = $("unaccount").hidden = s.mode !== "account"; $("notice").hidden = !s.notice; $("notice-t").textContent = s.notice || ""; if (ONLINE) Friends.state(s); if (s.recovery && !$("auth").open) authView("new"); }, theirs => { const u = unpack(theirs); if (u) { T = u; past = []; } else if (!theirs) T = { ...blank(), ...example() }; sel = null; drawTeam(); fresh(); });
   fresh();
   addEventListener("hashchange", () => { route(); scrollTo(0, 0); showNext(); }); document.fonts?.ready.then(showNext);
   self.claude?.hot?.snapshot?.(() => ({ T: T.example ? null : pack() }));
 }
 const get = f => fetch(f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-const start = s => Promise.all([get("data.json"), get("news.json").catch(() => ({ items: [], errors: [] })), get("team.json").catch(() => null), get("results.json").catch(() => null)]).then(([d, n, m, res]) => { D = d; N = n; MINE = m; R = res; boot(s); }).catch(e => { console.error(e); $("xi-sub").textContent = "The predictions didn't load. Refresh the page to try again."; });
+const start = s => Promise.all([get("data.json"), get("news.json").catch(() => ({ items: [], errors: [] })), get("team.json").catch(() => null), get("results.json").catch(() => null)]).then(([d, n, m, res]) => { if (!sound(d)) throw new Error("damaged data file"); D = d; N = n; MINE = m; R = res; boot(s); }).catch(e => { console.error(e); $("xi-sub").textContent = "The predictions didn't load. Refresh the page to try again."; });
 self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data);
 }

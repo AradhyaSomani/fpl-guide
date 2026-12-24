@@ -19,7 +19,7 @@ function sellPrices(ids, transfers, chips, elements) {
 module.exports = async (req, res) => {
   const id = teamId(req, res); if (!id) return; res.setHeader("Cache-Control", "s-maxage=300");
   try {
-    const [e, h, tr, all] = await Promise.all([get(`/entry/${id}/`), get(`/entry/${id}/history/`), get(`/entry/${id}/transfers/`), get("/bootstrap-static/")]);
+    const [e, h, tr, all] = await Promise.all([get(`/entry/${id}/`), get(`/entry/${id}/history/`), get(`/entry/${id}/transfers/`), get("/bootstrap-static/", 600)]);
     if (!e.current_event) return res.status(404).json({ error: "That team hasn't played a gameweek yet." });
     let ev = e.current_event, p = await get(`/entry/${id}/event/${ev}/picks/`);
     const bank = p.entry_history.bank / 10;
