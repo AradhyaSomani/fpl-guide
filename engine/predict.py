@@ -45,12 +45,16 @@ def outcome(h, a, n=11):
     return [round(float(v), 3) for v in (np.tril(p, -1).sum(), np.trace(p), np.triu(p, 1).sum())]
 
 def results(D, out):
-    """What already happened this season: each player's points per gameweek, each club's fixtures and FPL's average score."""
+    """What already happened this season: each player's gameweeks and totals, each club's fixtures and FPL's average score."""
     P = D["players"][D["players"].season == data.LIVE]; pl = D["live_players"]; last = max(D["done"]); S = D["teams"][D["teams"].season == data.LIVE].set_index("code").short_name
-    x = P.pivot_table(index="code", columns="gw", values="total_points", aggfunc="sum").reindex(columns=range(1, last + 1)); M = D["matches"]; M = M[(M.season == data.LIVE) & (M.gw <= last)]
+    # per gameweek: x points, m minutes, g goals, a assists, e xG, k xA. s: season totals
+    week = {k: P.pivot_table(index="code", columns="gw", values=c, aggfunc="sum").reindex(columns=range(1, last + 1)) for k, c in dict(x="total_points", m="minutes", g="goals_scored", a="assists", e="expected_goals", k="expected_assists").items()}; x = week["x"]
+    row = lambda k, c: [None if np.isnan(v) else round(float(v), 2) if k in "ek" else int(round(v)) for v in (week[k].loc[c] if c in week[k].index else [np.nan] * last)]
+    tot = P.assign(dc=P.defensive_contribution >= P.pos.map(points.DC_LINE)).groupby("code")[["starts", "clean_sheets", "goals_conceded", "bonus", "saves", "dc", "yellow_cards", "red_cards"]].sum().rename(columns=dict(starts="st", clean_sheets="cs", goals_conceded="gc", bonus="b", saves="sv", yellow_cards="yc", red_cards="rc"))
+    M = D["matches"]; M = M[(M.season == data.LIVE) & (M.gw <= last)]
     fx = {t: [", ".join([f"{S[o]} (H)" for o in m[m.home == c].away] + [f"{S[o]} (A)" for o in m[m.away == c].home]) for m in (M[M.gw == g] for g in range(1, last + 1))] for c, t in S.items()}
     G = pd.read_csv(f"{D['root']}/gameweek_summaries.csv").set_index("id"); who = pl[pl.player_code.isin(x.index)]
-    J = dict(avg=[int(G.average_entry_score[g]) for g in range(1, last + 1)], fx=fx, players={int(i): dict(n=n, t=S.get(t, ""), p=data.POS[q], x=[None if np.isnan(v) else int(v) for v in x.loc[c]]) for i, c, n, t, q in zip(who.player_id, who.player_code, who.web_name, who.team_code, who.position)})
+    J = dict(avg=[int(G.average_entry_score[g]) for g in range(1, last + 1)], fx=fx, players={int(i): dict(n=n, t=S.get(t, ""), p=data.POS[q], **{k: row(k, c) for k in week}, s={k: int(round(v)) for k, v in tot.loc[c].items()}) for i, c, n, t, q in zip(who.player_id, who.player_code, who.web_name, who.team_code, who.position)})
     json.dump(J, open(out, "w"), ensure_ascii=False, separators=(",", ":"))
 
 def check(J, old=None):

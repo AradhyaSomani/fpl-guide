@@ -11,7 +11,9 @@ let D, N, by, W, MINE = null, teamFix = {};
 const POSN = { GKP: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" }, CHIP = { wc: "Wildcard", fh: "Free Hit", bb: "Bench Boost", tc: "Triple Captain" };
 const fix = (t, g) => (teamFix[t + g] || []).map(m => m.opp + (m.home ? " (H)" : " (A)")).join(", ") || "no match";
 const near = (p, n) => sum(p.x.slice(0, n), v => v), li = (a, b, n) => `<div class="li"><div><strong>${a}</strong><small>${b}</small></div><div class="n">${n}</div></div>`;
-const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : "div"} class="pl ${o.cls || ""}">${o.cap ? '<i class="c" title="Captain">C</i>' : o.vice ? '<i class="v" title="Vice-captain">V</i>' : ""}${o.warn ? `<i class="w" title="${esc(o.warn)}">!</i>` : ""}${shirt(p.team)}<b>${esc(p.name)}</b><span class="x">${o.text}</span><small>${esc(o.fx)}</small></${o.btn ? "button" : "div"}>`;
+/* Any element with data-player opens that player's card. */
+const who = p => `<button type="button" class="nm" data-player="${p.id}">${esc(p.name)}</button>`;
+const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : by.has(p.id) ? `button type="button" data-player="${p.id}"` : "div"} class="pl ${o.cls || ""}">${o.cap ? '<i class="c" title="Captain">C</i>' : o.vice ? '<i class="v" title="Vice-captain">V</i>' : ""}${o.warn ? `<i class="w" title="${esc(o.warn)}">!</i>` : ""}${shirt(p.team)}<b>${esc(p.name)}</b><span class="x">${o.text}</span><small>${esc(o.fx)}</small></${o.btn || by.has(p.id) ? "button" : "div"}>`;
 function pitch(el, l, o) {
   const c = p => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, warn: p.st && p.st !== "a" ? p.news : "", text: o.show(o.val(p) * m), fx: o.fx(p), cls: [o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
   el.innerHTML = FPL.ORDER.map(k => `<div class="line">${l.xi.filter(p => p.pos === k).map(c).join("")}</div>`).join("") + `<div class="line benchl">${l.bench.map(c).join("")}</div>`;
@@ -24,9 +26,9 @@ function drawXI() {
   const g = +$("xi-gw").value, gw = D.gws[g], b = D.best[gw], l = FPL.lineup(b.squad.map(i => by.get(i)), g);
   $("xi-title").textContent = `Best XI for gameweek ${gw}`; $("xi-sub").textContent = `${f1(l.pts)} expected points with the captain doubled. The 15 cost £${f1(b.cost)}m, inside the £100m budget.`;
   pitch($("xi-pitch"), l, { val: p => p.x[g], show: f1, fx: p => fix(p.team, g) });
-  $("xi-caps").innerHTML = [...D.players].sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(esc(p.name), `${p.team}, ${fix(p.team, g)}, owned by ${p.own}%`, f1(p.x[g] * 2))).join("");
-  $("xi-news").innerHTML = D.players.filter(p => p.news && p.st !== "u").sort((a, b) => b.own - a.own).slice(0, 5).map(p => li(esc(p.name), `<span class="flag">${esc(p.news)}</span>`, `<small>${p.own}% own</small>`)).join("");
-  $("xi-cheap").innerHTML = D.players.filter(p => p.price <= (p.pos === "MID" || p.pos === "FWD" ? 6 : 5)).sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(esc(p.name), `${POSN[p.pos]}, ${p.team}, £${f1(p.price)}m, ${fix(p.team, g)}`, f1(p.x[g]))).join("");
+  $("xi-caps").innerHTML = [...D.players].sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(who(p), `${p.team}, ${fix(p.team, g)}, owned by ${p.own}%`, f1(p.x[g] * 2))).join("");
+  $("xi-news").innerHTML = D.players.filter(p => p.news && p.st !== "u").sort((a, b) => b.own - a.own).slice(0, 5).map(p => li(who(p), `<span class="flag">${esc(p.news)}</span>`, `<small>${p.own}% own</small>`)).join("");
+  $("xi-cheap").innerHTML = D.players.filter(p => p.price <= (p.pos === "MID" || p.pos === "FWD" ? 6 : 5)).sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(who(p), `${POSN[p.pos]}, ${p.team}, £${f1(p.price)}m, ${fix(p.team, g)}`, f1(p.x[g]))).join("");
 }
 
 /* ---------- my team and planner ---------- */
@@ -114,7 +116,7 @@ function drawTeam() {
   for (const o of $("chip").options) if (o.value) { const u = T.used.find(u => u.c === o.value && half(u.gw) === half(gw)); o.disabled = !!u; o.textContent = CHIP[o.value] + (u ? ` (used GW${u.gw})` : ""); }
   const old = SE && R ? SE.weeks.map(w => { const c = w.picks.find(p => p[2] === 1)[0]; return `<button type="button" class="was" data-p="${w.gw}" aria-pressed="${back === w.gw}"><small>GW${w.gw}, final</small><b>${w.pts}</b><small>${esc(Season.CHIP[w.chip] || "C " + (R.players[c] ? R.players[c].n : ""))}</small></button>`; }).join("") : "";
   $("weeks").innerHTML = old + Q.map(w => `<button type="button" data-g="${w.g}" aria-pressed="${back === null && w.g === T.g}"><small>GW${D.gws[w.g]}${w.g ? "" : ", next"}</small><b>${f1(w.pts)}</b><small>${w.chip ? CHIP[w.chip] : w.n ? `${w.n} transfer${w.n > 1 ? "s" : ""}${w.hit ? `, −${w.hit}` : ""}` : "No transfers"}</small></button>`).join("");
-  $("planning").hidden = $("chipbox").hidden = $("eleven").hidden = back !== null; $("swap").hidden = true;
+  $("planning").hidden = $("chipbox").hidden = $("eleven").hidden = $("market").hidden = back !== null; $("swap").hidden = true;
   if (back !== null) return drawPast();
   const s = by.get(sel);
   $("teambox").open ||= T.example; $("tm-title").textContent = `${T.example ? "Example squad" : T.name || "Your squad"}, gameweek ${gw}`;
@@ -122,7 +124,7 @@ function drawTeam() {
   $("tm-help").textContent = r.chip === "fh" ? "This is the best Free Hit squad for £100m." : s ? `${s.name} is selected. Tap a highlighted player to swap places, or use the panel.` : "Tap a player to sub, captain or transfer them.";
   pitch($("tm-pitch"), r.l, { btn: r.chip !== "fh", sel, can: s && r.chip !== "fh" ? p => FPL.canSwap(r.l, s, p) : null, tc: r.chip === "tc", bb: r.chip === "bb", fresh: new Set(r.moves.map(m => m.in)), val: p => p.x[T.g], show: f1, fx: p => fix(p.team, T.g) });
   if (T.example) say("This is an example made of the most-owned players. Load your own team above to replace it.");
-  drawEleven(Q, r); drawMade(Q[0]); drawPlan(Q, r); drawPlayer(r);
+  drawEleven(Q, r); drawMade(Q[0]); drawPlan(Q, r); drawMarket(r); drawPlayer(r);
 }
 /* The best 11 of the 15, and the subs that get there. Compared with the pitch if the user has changed it, otherwise with the line-up they had the gameweek before. */
 function drawEleven(Q, r) {
@@ -132,14 +134,49 @@ function drawEleven(Q, r) {
   const S = FPL.subs(ref || r.l, g), b = S.best, cap = r.l.own ? b.captain.x[g] - r.l.captain.x[g] : 0, gain = sum(S.subs, s => s.gain) + (cap > 1e-9 ? cap : 0), shape = ["DEF", "MID", "FWD"].map(k => b.xi.filter(p => p.pos === k).length).join("-");
   $("el-t").textContent = `Your best 11 for gameweek ${D.gws[g]}`; $("best").hidden = !(r.l.own && gain > .001);
   $("el").innerHTML = `<p><b>Start (${shape}):</b> ${names(b.xi)}.</p><p><b>Bench, in order:</b> ${names(b.bench)}.</p><p><b>Captain:</b> ${esc(b.captain.name)}. <b>Vice-captain:</b> ${esc(b.vice.name)}.</p>` + (!ref ? "" : `<h4>Subs that gain points</h4>` +
-    (S.subs.map(s => `<div class="li"><div><strong>${esc(s.on.name)} on, ${esc(s.off.name)} off</strong><small>${f1(s.on.x[g])} expected points against ${f1(s.off.x[g])}</small></div><div class="n">${up(r1(s.on.x[g]) - r1(s.off.x[g]))}</div>${r.l.own && FPL.canSwap(r.l, s.on, s.off) ? `<button type="button" class="q" data-on="${s.on.id}" data-off="${s.off.id}">Sub</button>` : ""}</div>`).join("") +
+    (S.subs.map(s => `<div class="li"><div><strong>${who(s.on)} on, ${who(s.off)} off</strong><small>${f1(s.on.x[g])} expected points against ${f1(s.off.x[g])}</small></div><div class="n">${up(r1(s.on.x[g]) - r1(s.off.x[g]))}</div>${r.l.own && FPL.canSwap(r.l, s.on, s.off) ? `<button type="button" class="q" data-on="${s.on.id}" data-off="${s.off.id}">Sub</button>` : ""}</div>`).join("") +
     (cap > .001 ? `<div class="li"><div><strong>Captain ${esc(b.captain.name)}, not ${esc(r.l.captain.name)}</strong><small>The captain's points count twice</small></div><div class="n">${up(cap)}</div></div>` : "") || "<p>None. This is already your best 11.</p>") +
     `<p class="note">${r.l.own ? "Compared with the line-up on the pitch." : last ? `Compared with your gameweek ${D.gws[last.g]} line-up. The pitch already shows the best 11.` : "Compared with your line-up at the last deadline, because FPL keeps later changes private. The pitch already shows the best 11."}${r.chip === "bb" ? " With Bench Boost, all 15 count anyway." : ""}</p>`);
+}
+/* What extra transfers would cost in points, on top of what this gameweek already has. */
+const costs = (r, L) => { if (r.chip === "wc") return 0; const sq = r.squad.map(p => { const m = L.find(m => m.out === p); return m ? m.in : p; }); return Math.max(0, Math.max(0, r.made.length + sq.filter(p => !r.start.includes(p)).length - r.ft) * 4 - r.hit); };
+/* Everyone the user could sign with one transfer: each player who fits the budget and the 3-per-club limit, swapped for whoever's sale gains the most. */
+const mk = { pos: "", out: 0, n: 10 };
+function options(r, ins, outs) {
+  const to = Math.min(D.gws.length, T.g + 5), s = p => sum(p.x.slice(T.g, to), v => v), sl = sells(), cnt = {}, S = new Map(); r.squad.forEach(p => cnt[p.team] = (cnt[p.team] || 0) + 1);
+  const sc = p => S.get(p) ?? (S.set(p, s(p)), S.get(p)), O = outs.map(o => [o, r.bank + (sl[o.id] || o.price)]).sort((a, b) => sc(a[0]) - sc(b[0]));
+  const all = ins.flatMap(p => O.filter(([o, cash]) => o.pos === p.pos).map(([o, cash]) => ({ in: p, out: o, bank: r1(cash - p.price), ok: cash - p.price > -1e-6 && (cnt[p.team] || 0) - (o.team === p.team) < 3, club: (cnt[p.team] || 0) - (o.team === p.team) >= 3, d: sc(p) - sc(o) })));
+  const base = FPL.horizon(r.squad, T.g, to); return { all, left: to - T.g, gain: m => FPL.horizon(r.squad.map(p => p === m.out ? m.in : p), T.g, to) - base };
+}
+function drawMarket(r) {
+  const box = $("market"); box.hidden = r.chip === "fh"; if (box.hidden) return; const cost = r.chip === "wc" ? 0 : r.n >= r.ft ? 4 : 0;
+  if (!r.squad.some(p => p.id === mk.out)) mk.out = 0;
+  $("mk-out").innerHTML = `<option value="0">Anyone` + FPL.ORDER.flatMap(k => r.squad.filter(p => p.pos === k)).map(p => `<option value="${p.id}">${esc(p.name)}`).join(""); $("mk-out").value = mk.out; $("mk-pos").value = mk.pos;
+  $("mk-facts").innerHTML = [["Free transfers left", r.chip === "wc" ? "No limit" : `${Math.max(0, r.ft - r.n)} of ${r.ft}`], ["In the bank", `£${f1(r.bank)}m`], ["Your next transfer", cost ? "Costs 4 points" : "Free"]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
+  const have = new Set(r.squad), outs = r.squad.filter(p => mk.out ? p.id === mk.out : !mk.pos || p.pos === mk.pos), o = options(r, D.players.filter(p => !have.has(p) && p.st !== "u"), outs), seen = new Set();
+  const fit = o.all.filter(m => m.ok), L = fit.filter(m => !seen.has(m.in) && seen.add(m.in)).sort((a, b) => b.d - a.d);      // first a quick order, then the exact gain for the best of them
+  const short = new Set(L.slice(0, Math.max(40, mk.n + 10)).map(m => m.in)), best = new Map(); for (const m of fit) if (short.has(m.in)) { m.gain = o.gain(m); if (!best.has(m.in) || m.gain > best.get(m.in).gain) best.set(m.in, m); }
+  const top = [...best.values()].sort((a, b) => b.gain - a.gain);
+  $("mk-t").textContent = `Transfers available for gameweek ${D.gws[T.g]}`;
+  $("mk-note").textContent = L.length ? `${L.length} players fit your budget. Points gained are over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit. Tap a name for stats and fixtures.` : "";
+  $("mk-list").innerHTML = top.slice(0, mk.n).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>${who(m.in)}</strong><small>${m.in.team} ${POSN[m.in.pos].toLowerCase()}, £${f1(m.in.price)}m, ${esc(fix(m.in.team, T.g))}. For ${esc(m.out.name)}, leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div><button type="button" class="q" data-buy="${m.out.id},${m.in.id}">Buy</button></div>`; }).join("") || `<p>${r.errs.length ? "Fix the problem above to see who you can sign." : "Nobody fits. Try selling someone else."}</p>`;
+  $("mk-more").hidden = L.length <= mk.n;
+}
+/* The player card. It opens from any name or shirt, and can plan the transfer too. */
+function openCard(id) {
+  const p = by.get(id); if (!p) return; const r = replay()[T.g], mine = r.squad.includes(p); let extra = "";
+  if (mine) extra = r.chip === "fh" ? "" : `<p><button type="button" data-pick="${p.id}">Sub, captain or transfer out</button></p>`;
+  else if (r.chip !== "fh" && p.st !== "u") {
+    const o = options(r, [p], r.squad); o.all.forEach(m => m.gain = o.gain(m));
+    extra = `<details><summary>Bring into ${T.example ? "the example squad" : "your team"} for gameweek ${D.gws[T.g]}</summary>${o.all.sort((a, b) => b.ok - a.ok || b.gain - a.gain).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>For ${who(m.out)}</strong><small>${m.ok ? `Leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}` : `<span class="flag">${m.club ? `You already have 3 from ${p.team}` : `£${f1(-m.bank)}m over budget`}</span>`}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div><button type="button" class="q" data-buy="${m.out.id},${p.id}" ${m.ok ? "" : "disabled"}>Buy</button></div>`; }).join("")}<p class="note">Points gained over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit.</p></details>`;
+  }
+  const club = D.teams.find(t => t.short === p.team).name; $("pb-shirt").innerHTML = shirt(p.team); $("pb-name").textContent = p.name; $("pb-sub").textContent = `${p.full}, ${club}, ${POSN[p.pos].toLowerCase()}`;
+  $("pb").innerHTML = Player.html(p, { D, R, esc, f1, club, extra, fix: (t, g) => teamFix[t + g] || [] }); if (!$("pbox").open) $("pbox").showModal(); $("pbox").scrollTop = 0;
 }
 /* This gameweek's transfers: save the ones made on FPL so the squad matches, or reverse them. */
 let madeMsg = "";
 function drawMade(r) {
-  const row = (m, small, b) => `<div class="li"><div><strong>${esc(by.get(m.out).name)} to ${esc(by.get(m.in).name)}</strong><small>${small}</small></div>${b}</div>`, key = m => `${m.out},${m.in}`, saved = made(); $("madebox").hidden = T.example; if (T.example) return;
+  const row = (m, small, b) => `<div class="li"><div><strong>${who(by.get(m.out))} to ${who(by.get(m.in))}</strong><small>${small}</small></div>${b}</div>`, key = m => `${m.out},${m.in}`, saved = made(); $("madebox").hidden = T.example; if (T.example) return;
   $("made-t").textContent = `Gameweek ${D.gw} transfers`;
   $("made").innerHTML = `<p>${r.moves.length ? "Made these on FPL? Save them so your squad, bank and free transfers here match. This site can't make transfers for you." : saved.length ? "These are saved, so your squad here matches FPL. Reverse one to get the old player back." : "Made a transfer on FPL? Tap the player who left, buy the new one, then save it here so your squad matches."}</p>` +
     saved.map(m => row(m, "Saved to your team", `<button type="button" class="q" data-rev="${key(m)}">Reverse</button>`)).join("") + r.moves.map(m => row(m, "Planned, not saved yet", `<button type="button" data-save="${key(m)}">Save</button>`)).join("") +
@@ -155,14 +192,14 @@ function drawPast() {
   pitch($("tm-pitch"), l, { val: p => p.pts, show: v => v, mult: p => Math.max(1, p.m), fx: p => (R.fx[p.team] || [])[back - 1] || "", fresh: new Set(z.mv.map(m => m.in)) });
 }
 function drawPlan(Q, r) {
-  const nm = m => m.map(x => `${esc(x.out.name)} to ${esc(x.in.name)}`).join("<br>"), to = Math.min(D.gws.length, T.g + 5), left = to - T.g; sugg = [];
+  const nm = m => m.map(x => `${who(x.out)} to ${who(x.in)}`).join("<br>"), to = Math.min(D.gws.length, T.g + 5), left = to - T.g; sugg = [];
   if (r.chip === "fh" || r.errs.length) $("sugg").innerHTML = `<p>${r.errs.length ? "Fix the problem above to see suggestions." : "A Free Hit squad only lasts one gameweek, so there's nothing to transfer."}</p>`;
   else {
-    const m = FPL.moves(r.squad, r.bank, D.players, T.g, to, { sell: sells() }), used = o => r.made.length + m.apply(o.moves).filter(p => !r.start.includes(p)).length; sugg = [...m.one.slice(0, 3), ...m.two.slice(0, 2)];
-    $("sugg").innerHTML = `<p class="note">Extra points over ${left} gameweek${left > 1 ? "s" : ""}, before any hit.</p>` + (sugg.map((o, i) => { const hit = r.chip === "wc" ? 0 : Math.max(0, Math.max(0, used(o) - r.ft) * 4 - r.hit); return `<div class="li"><div><strong>${nm(o.moves)}</strong><small>Leaves £${f1(o.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">+${f1(o.gain)}</div><button type="button" class="q" data-s="${i}">Add</button></div>`; }).join("") || "<p>No transfer improves this squad.</p>");
+    const m = FPL.moves(r.squad, r.bank, D.players, T.g, to, { sell: sells() }); sugg = [...m.one.slice(0, 3), ...m.two.slice(0, 2)];
+    $("sugg").innerHTML = `<p class="note">Extra points over ${left} gameweek${left > 1 ? "s" : ""}, before any hit.</p>` + (sugg.map((o, i) => { const hit = costs(r, o.moves); return `<div class="li"><div><strong>${nm(o.moves)}</strong><small>Leaves £${f1(o.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">+${f1(o.gain)}</div><button type="button" class="q" data-s="${i}">Add</button></div>`; }).join("") || "<p>No transfer improves this squad.</p>") + `<button type="button" class="lk" data-all="1">See everyone you can sign</button>`;
   }
   const all = Q.flatMap(w => w.moves), q = Q[0], base = sum([...Array(W).keys()], g => FPL.lineup(q.start, g).pts) - (q.chip === "wc" || q.chip === "fh" ? 0 : Math.max(0, q.made.length - q.ft) * 4);
-  $("plan").innerHTML = `<p>${f1(sum(Q, w => w.pts))} points over ${W} gameweeks. Making no ${q.made.length ? "more " : ""}transfers and playing no chips gives ${f1(base)}.</p>` + all.map(m => `<div class="li"><div><strong>${esc(by.get(m.out).name)} to ${esc(by.get(m.in).name)}</strong><small>Gameweek ${D.gws[m.g]}</small></div><button type="button" class="q" data-rm="${m.g},${m.out},${m.in}">Remove</button></div>`).join("");
+  $("plan").innerHTML = `<p>${f1(sum(Q, w => w.pts))} points over ${W} gameweeks. Making no ${q.made.length ? "more " : ""}transfers and playing no chips gives ${f1(base)}.</p>` + all.map(m => `<div class="li"><div><strong>${who(by.get(m.out))} to ${who(by.get(m.in))}</strong><small>Gameweek ${D.gws[m.g]}</small></div><button type="button" class="q" data-rm="${m.g},${m.out},${m.in}">Remove</button></div>`).join("");
   $("undo").disabled = !past.length; $("wild").hidden = r.chip !== "wc";
 }
 
@@ -170,7 +207,7 @@ function drawPlan(Q, r) {
 function drawPlayer(r) {
   const o = by.get(sel), box = $("swap"); if (!o || r.chip === "fh" || !r.squad.includes(o)) { box.hidden = true; return; }
   const on = r.l.xi.includes(o), to = Math.min(D.gws.length, T.g + 5); box.hidden = false;
-  $("p-name").textContent = o.name;
+  $("p-name").textContent = o.name; $("p-more").dataset.player = o.id;
   $("p-info").innerHTML = `${o.news ? `<span class="flag">${esc(o.news)}.</span> ` : ""}${POSN[o.pos]}, ${o.team}. ${f1(o.x[T.g])} expected points this gameweek and ${f1(sum(o.x.slice(T.g, to), v => v))} over the next ${to - T.g}. Sells for £${f1(worth(o))}m.`;
   $("p-cap").hidden = $("p-vice").hidden = !on; $("p-cap").disabled = o === r.l.captain; $("p-vice").disabled = o === r.l.vice || o === r.l.captain;
   const L = [...r.l.xi, ...r.l.bench].filter(p => FPL.canSwap(r.l, o, p));
@@ -181,7 +218,7 @@ function drawTargets(r, o) {
   const to = Math.min(D.gws.length, T.g + 5), s = p => sum(p.x.slice(T.g, to), v => v), cnt = {}; r.squad.forEach(p => { if (p !== o) cnt[p.team] = (cnt[p.team] || 0) + 1; }); const q = flat(query.trim());
   const left = p => r.bank + worth(o) - p.price, full = p => (cnt[p.team] || 0) >= 3; let L = D.players.filter(p => p.pos === o.pos && !r.squad.includes(p));
   L = q ? L.filter(p => flat(`${p.full} ${p.name} ${p.team} ${D.teams.find(t => t.short === p.team).name}`).includes(q)) : L.filter(p => left(p) > -1e-6 && !full(p));
-  $("p-list").innerHTML = L.sort((a, b) => s(b) - s(a)).slice(0, q ? 20 : 8).map(p => `<div class="li"><div><strong>${esc(p.name)}</strong><small>${p.team}, £${f1(p.price)}m, ${esc(fix(p.team, T.g))}. ${full(p) ? `<span class="flag">You already have 3 from ${p.team}</span>` : left(p) > -1e-6 ? `Leaves £${f1(left(p))}m` : `<span class="flag">£${f1(-left(p))}m over budget</span>`}${p.news ? `. <span class="flag">${esc(p.news)}</span>` : ""}</small></div><div class="n">${f1(s(p))}</div><button type="button" class="q" data-in="${p.id}" ${full(p) ? "disabled" : ""}>Buy</button></div>`).join("") || "<p>No player matches that.</p>";
+  $("p-list").innerHTML = L.sort((a, b) => s(b) - s(a)).slice(0, q ? 20 : 8).map(p => `<div class="li"><div><strong>${who(p)}</strong><small>${p.team}, £${f1(p.price)}m, ${esc(fix(p.team, T.g))}. ${full(p) ? `<span class="flag">You already have 3 from ${p.team}</span>` : left(p) > -1e-6 ? `Leaves £${f1(left(p))}m` : `<span class="flag">£${f1(-left(p))}m over budget</span>`}${p.news ? `. <span class="flag">${esc(p.news)}</span>` : ""}</small></div><div class="n">${f1(s(p))}</div><button type="button" class="q" data-in="${p.id}" ${full(p) ? "disabled" : ""}>Buy</button></div>`).join("") || "<p>No player matches that.</p>";
 }
 
 /* ---------- loading a team, and its past ---------- */
@@ -218,7 +255,7 @@ const COL = [["x0", "Next GW", p => p.x[0], f1], ["x5", "Next 5", p => near(p, 5
 function drawPlayers() {
   const q = flat($("q").value.trim()), max = parseFloat($("f-max").value) || 99, c = COL.find(c => c[0] === $("f-sort").value);
   const L = D.players.filter(p => (!$("f-pos").value || p.pos === $("f-pos").value) && (!$("f-team").value || p.team === $("f-team").value) && p.price <= max && (!q || flat(p.full + " " + p.name).includes(q))).sort((a, b) => c[2](b) - c[2](a));
-  $("ptab").innerHTML = `<tr><th class="name">Player</th>${COL.map(c => `<th>${c[1]}</th>`).join("")}</tr>` + L.slice(0, shown).map(p => `<tr><td class="name"><b>${esc(p.name)}</b>${p.news ? ' <span class="flag" title="' + esc(p.news) + '">!</span>' : ""}<br><small>${p.team} ${p.pos}, ${esc(fix(p.team, 0))}</small></td>${COL.map(c => `<td>${c[3](c[2](p))}</td>`).join("")}</tr>`).join("");
+  $("ptab").innerHTML = `<tr><th class="name">Player</th>${COL.map(c => `<th>${c[1]}</th>`).join("")}</tr>` + L.slice(0, shown).map(p => `<tr data-player="${p.id}"><td class="name"><b>${who(p)}</b>${p.news ? ' <span class="flag" title="' + esc(p.news) + '">!</span>' : ""}<br><small>${p.team} ${p.pos}, ${esc(fix(p.team, 0))}</small></td>${COL.map(c => `<td>${c[3](c[2](p))}</td>`).join("")}</tr>`).join("");
   $("more").hidden = L.length <= shown;
 }
 
@@ -227,9 +264,9 @@ let nk = "";
 function drawNews() {
   const lab = { "": "All", injury: "Injuries", transfer: "Transfers", news: "Other" };
   $("n-tabs").innerHTML = Object.entries(lab).map(([k, v]) => `<button type="button" class="q" data-k="${k}" aria-pressed="${k === nk}">${v}</button>`).join("");
-  $("n-list").innerHTML = N.items.filter(i => !nk || i.kind === nk).slice(0, 40).map(i => { const ps = (i.players || []).map(x => by.get(x)).filter(Boolean); return `<div class="li"><div><strong><a href="${/^https:\/\//.test(i.url) ? esc(i.url) : "#news"}" rel="noopener">${esc(i.title)}</a></strong><small>${esc(i.source)}, ${new Date(i.date).toLocaleDateString([], { day: "numeric", month: "short" })}${ps.length ? ". Next gameweek: " + ps.map(p => `${esc(p.name)} ${f1(p.x[0])} pts`).join(", ") : ""}</small></div></div>`; }).join("") || "<p>Nothing here yet.</p>";
+  $("n-list").innerHTML = N.items.filter(i => !nk || i.kind === nk).slice(0, 40).map(i => { const ps = (i.players || []).map(x => by.get(x)).filter(Boolean); return `<div class="li"><div><strong><a href="${/^https:\/\//.test(i.url) ? esc(i.url) : "#news"}" rel="noopener">${esc(i.title)}</a></strong><small>${esc(i.source)}, ${new Date(i.date).toLocaleDateString([], { day: "numeric", month: "short" })}${ps.length ? ". Next gameweek: " + ps.map(p => `${who(p)} ${f1(p.x[0])} pts`).join(", ") : ""}</small></div></div>`; }).join("") || "<p>Nothing here yet.</p>";
   $("n-err").textContent = N.errors && N.errors.length ? `Not reached in the last update: ${N.errors.map(e => e.split(":")[0]).join(", ")}.` : "";
-  $("n-out").innerHTML = D.players.filter(p => p.news && p.own >= .5).sort((a, b) => b.own - a.own).slice(0, 40).map(p => li(`${esc(p.name)} <small>${p.team}</small>`, `<span class="flag">${esc(p.news)}</span>, owned by ${p.own}%`, f1(p.x[0]))).join("");
+  $("n-out").innerHTML = D.players.filter(p => p.news && p.own >= .5).sort((a, b) => b.own - a.own).slice(0, 40).map(p => li(`${who(p)} <small>${p.team}</small>`, `<span class="flag">${esc(p.news)}</span>, owned by ${p.own}%`, f1(p.x[0]))).join("");
 }
 
 /* ---------- accuracy ---------- */
@@ -271,14 +308,14 @@ function signInBox() {
 }
 function boot(state) {
   by = new Map(D.players.map(p => [p.id, p])); W = Math.min(6, D.gws.length);
-  for (const m of D.matches) { const g = D.gws.indexOf(m.gw); (teamFix[m.h + g] ??= []).push({ opp: m.a, home: 1, gf: m.hg, ga: m.ag }); (teamFix[m.a + g] ??= []).push({ opp: m.h, home: 0, gf: m.ag, ga: m.hg }); }
+  for (const m of D.matches) { const g = D.gws.indexOf(m.gw); (teamFix[m.h + g] ??= []).push({ opp: m.a, home: 1, gf: m.hg, ga: m.ag, ko: m.ko }); (teamFix[m.a + g] ??= []).push({ opp: m.h, home: 0, gf: m.ag, ga: m.hg, ko: m.ko }); }
   const opt = D.gws.map((g, i) => `<option value="${i}">${g}`).join(""); $("xi-gw").innerHTML = opt; $("m-gw").innerHTML = opt;
   $("f-team").innerHTML += D.teams.map(t => `<option value="${t.short}">${esc(t.name)}`).join(""); $("f-sort").innerHTML = COL.map(c => `<option value="${c[0]}">${c[1]}`).join("");
   clock(); setInterval(clock, 30000);
   $("upd").textContent = `Updated ${new Date(D.updated).toLocaleString([], { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.`;
   T = { ...blank(), ...example() }; const saved = unpack(state && state.T) || unpack(Store.local()) || unpack((() => { try { return JSON.parse(localStorage.getItem("fpl-team")); } catch (e) { return null; } })()); if (saved) T = saved;
   const w = D.wildcard; $("wc-sub").textContent = `The best 15 for gameweeks ${D.gws[0]} to ${D.gws[Math.min(5, D.gws.length - 1)]}, costing £${f1(w.cost)}m.`;
-  $("wc").innerHTML = w.squad.map(i => by.get(i)).sort((a, b) => FPL.ORDER.indexOf(a.pos) - FPL.ORDER.indexOf(b.pos)).map(p => li(esc(p.name), `${p.team}, £${f1(p.price)}m`, f1(near(p, 6)))).join("");
+  $("wc").innerHTML = w.squad.map(i => by.get(i)).sort((a, b) => FPL.ORDER.indexOf(a.pos) - FPL.ORDER.indexOf(b.pos)).map(p => li(who(p), `${p.team}, £${f1(p.price)}m`, f1(near(p, 6)))).join("");
   if (ONLINE) Friends.init({ D, by, esc, shirt }); else document.querySelector('nav a[href="#league"]').remove();
   drawXI(); drawTeam(); drawSeason(); drawMatches(); drawPlayers(); drawNews(); drawModel(); route();
   $("xi-gw").onchange = drawXI; $("m-gw").onchange = $("tk").onchange = drawMatches; for (const i of ["q", "f-pos", "f-team", "f-max", "f-sort"]) $(i).addEventListener("input", () => { shown = 40; drawPlayers(); }); $("more").onclick = () => { shown += 60; drawPlayers(); };
@@ -306,7 +343,15 @@ function boot(state) {
     if (b.dataset.rev) edit(() => pick(made(), b.dataset.rev).reverse().forEach(drop)); else { madeMsg = settle(pick(replay()[0].moves, b.dataset.save)); if (madeMsg) drawTeam(); }
   };
   $("best").onclick = () => edit(() => { delete T.lines[T.g]; });
-  $("sugg").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { const o = sugg[+b.dataset.s]; sel = null; edit(() => o.moves.forEach(m => buy(m.out.id, m.in.id))); } };
+  addEventListener("click", e => { const b = e.target.closest?.("[data-player]"); if (b) openCard(+b.dataset.player); });
+  const trade = e => {
+    const b = e.target.closest("[data-buy],[data-pick]"); if (!b) return; $("pbox").close(); location.hash = "my-team"; back = null; query = "";
+    if (b.dataset.pick) { sel = +b.dataset.pick; drawTeam(); setTimeout(() => $("tm-pitch").scrollIntoView({ block: "start" }), 50); return; }
+    const [o, i] = b.dataset.buy.split(",").map(Number); sel = null; edit(() => buy(o, i)); const t = `${by.get(i).name} for ${by.get(o).name} is now in your plan for gameweek ${D.gws[T.g]}.`; say(t); $("mk-note").textContent = `${t} ${$("mk-note").textContent}`;
+  };
+  $("pb").onclick = $("mk-list").onclick = trade; $("pb-x").onclick = () => $("pbox").close(); $("pbox").onclick = e => { if (e.target === $("pbox")) $("pbox").close(); };
+  $("mk-pos").onchange = () => { mk.pos = $("mk-pos").value; mk.out = 0; mk.n = 10; drawMarket(replay()[T.g]); }; $("mk-out").onchange = () => { mk.out = +$("mk-out").value; mk.pos = ""; mk.n = 10; drawMarket(replay()[T.g]); }; $("mk-more").onclick = () => { mk.n += 20; drawMarket(replay()[T.g]); };
+  $("sugg").onclick = e => { if (e.target.closest("[data-all]")) return $("market").scrollIntoView({ block: "start" }); const b = e.target.closest("[data-s]"); if (b) { const o = sugg[+b.dataset.s]; sel = null; edit(() => o.moves.forEach(m => buy(m.out.id, m.in.id))); } };
   $("plan").onclick = e => { const b = e.target.closest("[data-rm]"); if (b) { const [g, o, i] = b.dataset.rm.split(",").map(Number); sel = null; edit(() => drop(T.moves.find(m => !m.done && m.g === g && m.out === o && m.in === i))); } };
   const wipe = () => { const wc = made().length && T.chips[0] === "wc"; T.moves = made(); T.chips = wc ? { 0: "wc" } : {}; T.lines = {}; };      // done transfers stay, and so does the Wildcard they were made with
   const busy = (b, fn) => { const t = b.textContent; b.textContent = "Working…"; b.disabled = true; setTimeout(() => { try { fn(); } finally { b.textContent = t; b.disabled = false; } }, 30); };
