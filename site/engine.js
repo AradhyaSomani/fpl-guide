@@ -37,6 +37,17 @@
     return { xi, bench, captain, vice, pts, benchPts, value: pts, own: true };
   }
 
+  /* The swaps that turn line-up l into the best one for that gameweek, biggest gain first. Made in this order, each one keeps a legal formation. */
+  function subs(l, g) {
+    const best = lineup([...l.xi, ...l.bench], g), cur = { xi: [...l.xi], bench: [...l.bench] }, out = [];
+    for (;;) {
+      let top = null;
+      for (const on of cur.bench) if (best.xi.includes(on)) for (const off of cur.xi) if (!best.xi.includes(off) && canSwap(cur, on, off)) { const gain = on.x[g] - off.x[g]; if (!top || gain > top.gain) top = { on, off, gain }; }
+      if (!top || top.gain < 1e-9) return { best, subs: out };
+      cur.xi[cur.xi.indexOf(top.off)] = top.on; cur.bench[cur.bench.indexOf(top.on)] = top.off; out.push(top);
+    }
+  }
+
   function check(squad) {
     const e = [];
     for (const k of ORDER) { const n = squad.filter(p => p.pos === k).length; if (n !== NEED[k]) e.push(`${n} of ${NEED[k]} ${k}`); }
@@ -122,6 +133,6 @@
     const ids = picks.map(p => +p.element), h = j.entry_history || {};
     return { ids: ids.filter(i => byId.has(i)), missing: ids.filter(i => !byId.has(i)).length, bank: j.bank != null ? +j.bank : (h.bank || 0) / 10, ft: j.ft || null, name: j.name || null, event: j.event || h.event || null, chip: j.active_chip || null, chips: j.chips || null, sell: j.sell || null, rank: j.rank || h.overall_rank || null };
   }
-  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, check, horizon, moves, plan, wild, readTeam };
+  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, subs, check, horizon, moves, plan, wild, readTeam };
   if (typeof module !== "undefined") module.exports = api; else root.FPL = api;
 })(typeof self !== "undefined" ? self : this);

@@ -73,3 +73,5 @@ nav{position:fixed;z-index:10;left:0;right:0;bottom:0;background:var(--deep);pad
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1 0 auto}
 #idline{flex:1 1 100%}#idline .lk{text-align:left;text-underline-offset:3px}#idbox{width:min(560px,calc(100vw - 32px));padding:0}#idbox>*{margin-inline:24px}#idbox>.row{margin-block:22px 0;align-items:start}#idbox h2{font-size:28px;line-height:1.15;flex-basis:0}#idbox ol{padding-left:22px;margin-block:12px}#idbox li{margin:10px 0}#id-ok{margin-block:4px 24px}.eg{font-weight:600;overflow-wrap:anywhere}.eg mark{white-space:nowrap;background:var(--hot);color:#0f241a;border-radius:4px;padding:1px 4px}
 @media(max-width:600px){#load>div:first-child{order:-2}#idline{order:-1}}
+#eleven{margin-top:18px}#eleven p{margin:6px 0}#eleven h4{margin-top:16px}#eleven #best{margin-top:10px}#made .err{min-height:0;color:var(--bad)}#made .err:empty{display:none}#made .row{margin-top:12px}
+.desk .panel{position:relative}

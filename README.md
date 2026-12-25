@@ -9,7 +9,7 @@ Predicted points for every Fantasy Premier League player, the best XI for each g
 ## What you can do
 
 - **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad.
-- **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. Past gameweeks show the points, captains, chips and transfers you made.
+- **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. See the best 11 of your 15 and the subs that gain points. Save the transfers you've made on FPL so your squad matches, and reverse them if you change your mind. Past gameweeks show the points, captains, chips and transfers you made.
 - **Friends league:** create a league, share the link, and predict scores and goalscorers for points. No money is involved.
 - **Matches:** expected goals and win, draw and loss chances for every fixture.
 - **Players:** search and sort everyone by predicted points, xG, xA, clean sheets, defensive points and more.
