@@ -1,7 +1,131 @@
 {
-"updated": "2026-12-25T15:49+00:00",
+"updated": "2026-12-26T14:58+00:00",
 "errors": [],
 "items": [
+{
+"kind": "injury",
+"title": "Noah Okafor (LEE): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-26T14:58+00:00",
+"players": [
+336
+]
+},
+{
+"kind": "injury",
+"title": "Alysson Edward Franco da Rocha dos Santos (AVL): Unspecified injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-26T14:58+00:00",
+"players": [
+52
+]
+},
+{
+"kind": "injury",
+"title": "Daniel Ballard (SUN): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-26T14:58+00:00",
+"players": [
+532
+]
+},
+{
+"kind": "injury",
+"title": "Wilson Isidor (SUN): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-26T14:58+00:00",
+"players": [
+553
+]
+},
+{
+"kind": "news",
+"title": "Grealish and Armstrong return for Everton vs Sunderland LIVE!",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/everton-vs-sunderland/live/559607",
+"date": "2026-12-26T13:29+00:00",
+"players": [
+238,
+244
+]
+},
+{
+"kind": "news",
+"title": "Solanke keeps his spot for Spurs as Kroupi and Rayan start for Bournemouth LIVE!",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/tottenham-hotspur-vs-bournemouth/live/559613",
+"date": "2026-12-26T13:28+00:00",
+"players": [
+67,
+526
+]
+},
+{
+"kind": "news",
+"title": "Fulham vs Brighton LIVE!",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/fulham-vs-brighton-and-hove-albion/live/559608",
+"date": "2026-12-26T12:51+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Balcombe makes Brentford PL debut in goal vs Ipswich LIVE!",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/ipswich-town-vs-brentford/live/559610",
+"date": "2026-12-26T12:50+00:00",
+"players": [
+661
+]
+},
+{
+"kind": "news",
+"title": "How to follow the Premier League on the BBC this weekend",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cp30ggvqj0do",
+"date": "2026-12-26T08:39+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Why Donnarumma is struggling - and what Man City should do",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cm4gg503g18yo",
+"date": "2026-12-26T08:28+00:00",
+"players": [
+384
+]
+},
+{
+"kind": "news",
+"title": "Spurs latest: Marmoush left out to improve 'physical condition', says De Zerbi",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-26T08:28+00:00",
+"players": [
+401
+]
+},
+{
+"kind": "news",
+"title": "Lampard offers Alonso backing ahead of Chelsea reunion",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13627141/frank-lampard-lends-support-to-xabi-alonso-and-says-chelsea-will-return-to-top-in-future",
+"date": "2026-12-26T08:00+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "The reasons behind Liverpool's curious running stats",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cx8ddj6vj82no",
+"date": "2026-12-26T06:25+00:00",
+"players": []
+},
 {
 "kind": "injury",
 "title": "Leif Davis (IPS): available again",
@@ -262,6 +386,14 @@
 "source": "Sky Sports",
 "url": "https://www.skysports.com/football/news/11661/13627151/man-utd-among-clubs-eyeing-move-for-boca-juniors-youngster-likened-to-mick-jagger-paper-talk",
 "date": "2026-12-23T22:15+00:00",
+"players": []
+},
+{
+"kind": "injury",
+"title": "Unlicensed gambling firms to be banned from football sponsorships",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/12507208/football-latest-news-gossip",
+"date": "2026-12-23T19:00+00:00",
 "players": []
 },
 {
