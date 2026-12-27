@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     let ev = e.current_event, p = await get(`/entry/${id}/event/${ev}/picks/`);
     const bank = p.entry_history.bank / 10;
     if (p.active_chip === "freehit" && ev > 1) { p = await get(`/entry/${id}/event/${ev - 1}/picks/`); p.active_chip = null; }   // the real squad returns after a Free Hit
-    res.status(200).json({ name: e.name, event: ev, bank, ft: freeTransfers(h), rank: e.summary_overall_rank, chips: h.chips, active_chip: p.active_chip, sell: sellPrices(p.picks.map(x => x.element), tr, h.chips, all.elements), picks: p.picks });
+    res.status(200).json({ name: e.name, event: ev, bank, ft: freeTransfers(h), rank: e.summary_overall_rank, chips: h.chips, active_chip: p.active_chip, sell: sellPrices(p.picks.map(x => x.element), tr, h.chips, all.elements), prices: Object.fromEntries(all.elements.map(x => [x.id, x.now_cost])), picks: p.picks });
   } catch (x) {
     fail(res, x);
   }

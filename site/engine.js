@@ -95,6 +95,24 @@
     return { base, one, two, apply };
   }
 
+  /* Second transfers that pay for a first one: a player sold for someone cheaper. `squad` and `bank` are as they stand after the first
+     transfer, so the bank is below zero. For each sale it tries the best replacements overall and the best at each price. `most` is the biggest
+     sum one sale can free, for when nothing is enough. */
+  function fund(squad, bank, players, from, to, opt = {}) {
+    const lock = new Set(opt.lock || []), have = new Set(squad.map(p => p.id)), base = opt.base ?? horizon(squad, from, to), sell = p => (opt.sell && opt.sell[p.id]) || p.price, out = []; let most = null;
+    const S = new Map(), score = p => { if (!S.has(p)) { let v = 0; for (let g = from; g < to; g++) v += p.x[g] * DECAY ** (g - from); S.set(p, v); } return S.get(p); };
+    for (const o of squad) {
+      if (lock.has(o.id)) continue; const rest = squad.filter(p => p !== o), full = t => rest.filter(p => p.team === t).length >= 3;
+      const L = players.filter(p => p.pos === o.pos && !have.has(p.id) && !"uisn".includes(p.st || "a") && p.price < sell(o) - 1e-6 && !full(p.team)).sort((a, b) => score(b) - score(a)), band = {}; let n = 0;
+      for (const i of L) {
+        const free = sell(o) - i.price, left = bank + free; if (!most || free > most.free) most = { out: o, in: i, free }; if (left < -1e-6) continue;
+        const b = Math.floor(i.price * 2); if (n++ >= 3 && band[b]) continue; band[b] = 1;
+        const sq = rest.concat(i); if (!check(sq).length) out.push({ moves: [{ out: o, in: i }], free, bank: left, gain: horizon(sq, from, to) - base });
+      }
+    }
+    return { list: out.sort((a, b) => b.gain - a.gain), most };
+  }
+
   /* Plan several gameweeks ahead with a beam search. ft = free transfers now; each extra costs 4; up to 5 can be saved. */
   function plan(squad, bank, ft, players, weeks, opt = {}) {
     const W = opt.width || 6, P = pool(players, 0, weeks), FTV = 1.2;      // a saved transfer is worth roughly this much later
@@ -133,6 +151,6 @@
     const ids = picks.map(p => +p.element), h = j.entry_history || {};
     return { ids: ids.filter(i => byId.has(i)), missing: ids.filter(i => !byId.has(i)).length, bank: j.bank != null ? +j.bank : (h.bank || 0) / 10, ft: j.ft || null, name: j.name || null, event: j.event || h.event || null, chip: j.active_chip || null, chips: j.chips || null, sell: j.sell || null, rank: j.rank || h.overall_rank || null };
   }
-  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, subs, check, horizon, moves, plan, wild, readTeam };
+  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, subs, check, horizon, moves, fund, plan, wild, readTeam };
   if (typeof module !== "undefined") module.exports = api; else root.FPL = api;
 })(typeof self !== "undefined" ? self : this);
