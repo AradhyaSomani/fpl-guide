@@ -34,7 +34,7 @@ function drawXI() {
 }
 
 /* ---------- my team and planner ---------- */
-const blank = () => ({ id: null, ids: [], bank: 0, ft: 1, moves: [], chips: {}, lines: {}, sell: {}, used: [], log: {}, g: 0, name: null, event: null, example: true });
+const blank = () => ({ id: null, ids: [], bank: 0, ft: 1, moves: [], chips: {}, lines: {}, fh: {}, sell: {}, used: [], log: {}, g: 0, name: null, event: null, example: true });
 let liveKey = "", T = blank(), past = [], sel = null, back = null, SE = null, SEASON = null, R = null, query = "", sugg = [];
 const APICHIP = { wildcard: "wc", freehit: "fh", bboost: "bb", "3xc": "tc" }, half = gw => gw <= 19 ? 1 : 2;      // one set of chips up to GW19, another from GW20
 const say = t => $("team-msg").textContent = t, r1 = v => Math.round(v * 10) / 10;
@@ -42,12 +42,12 @@ const say = t => $("team-msg").textContent = t, r1 = v => Math.round(v * 10) / 1
 /* What gets saved uses real gameweek numbers, so a plan still lines up after the season moves on. */
 function pack() {
   const gw = o => Object.fromEntries(Object.entries(o).map(([g, v]) => [D.gws[g], v]));
-  return { v: 2, id: T.id, name: T.name, event: T.event, ids: T.ids, bank: T.bank, ft: T.ft, sell: T.sell, used: T.used, moves: T.moves.map(m => ({ gw: D.gws[m.g], out: m.out, in: m.in, ...(m.done ? { done: true, cost: m.cost, paid: m.paid } : {}) })), chips: gw(T.chips), lines: gw(T.lines), log: T.log };
+  return { v: 2, id: T.id, name: T.name, event: T.event, ids: T.ids, bank: T.bank, ft: T.ft, sell: T.sell, used: T.used, moves: T.moves.map(m => ({ gw: D.gws[m.g], out: m.out, in: m.in, ...(m.done ? { done: true, cost: m.cost, paid: m.paid } : {}) })), chips: gw(T.chips), lines: gw(T.lines), fh: gw(T.fh), log: T.log };
 }
 /* Saved plans come back from storage the person controls, so nothing in them is trusted: anything odd is dropped rather than shown. */
 function unpack(o) {
-  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [], num = (v, lo, hi, or) => typeof v === "number" && v >= lo && v <= hi ? v : or, gwOk = g => Number.isInteger(+g) && +g >= 1 && +g <= 38, known = i => by.has(i), text = v => typeof v === "string" ? v.slice(0, 60) : null;
-  if (!o || o.example || arr(o.ids).length !== 15 || new Set(o.ids).size !== 15 || !o.ids.every(known) || !Object.entries(FPL.NEED).every(([k, n]) => o.ids.filter(i => by.get(i).pos === k).length === n)) return null;
+  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [], num = (v, lo, hi, or) => typeof v === "number" && v >= lo && v <= hi ? v : or, gwOk = g => Number.isInteger(+g) && +g >= 1 && +g <= 38, known = i => by.has(i), full = L => arr(L).length === 15 && new Set(L).size === 15 && L.every(known) && Object.entries(FPL.NEED).every(([k, n]) => L.filter(i => by.get(i).pos === k).length === n), text = v => typeof v === "string" ? v.slice(0, 60) : null;
+  if (!o || o.example || !full(o.ids)) return null;
   const ix = g => D.gws.indexOf(+g), keepG = (x, ok) => Object.fromEntries(Object.entries(obj(x)).map(([g, v]) => [ix(g), v]).filter(([g, v]) => g >= 0 && g < W && ok(v))), first = num(o.gw, 1, 38, D.gw);
   const swaps = arr(o.moves).filter(m => m && known(m.in) && known(m.out) && by.get(m.in).pos === by.get(m.out).pos), facts = m => m.done === true ? { done: true, cost: num(m.cost, -20, 20, 0), paid: num(m.paid, 1, 30, by.get(m.in).price) } : {};
   const moves = swaps.map(m => ({ g: o.v === 2 ? ix(m.gw) : ix(first + m.g), out: m.out, in: m.in, ...(m.gw === D.gw ? facts(m) : {}) })).filter(m => m.g >= 0 && m.g < W).slice(0, 90);
@@ -57,7 +57,7 @@ function unpack(o) {
   const line = L => L && arr(L.xi).length === 11 && arr(L.bench).length === 4 && [...L.xi, ...L.bench].every(known);
   const log = Object.fromEntries(Object.entries(obj(o.log)).filter(([g, v]) => gwOk(g) && v && Number.isFinite(v.x)).map(([g, v]) => [g, { x: v.x, c: num(v.c, 1, 1e6, 0), moves: arr(v.moves).filter(m => Array.isArray(m) && m.length === 2 && m.every(Number.isInteger)).slice(0, 15), chip: CHIP[v.chip] ? v.chip : "" }]));
   const id = /^[1-9]\d{0,7}$/.test(String(o.id)) && typeof o.id !== "object" ? String(o.id) : null;
-  return { ...blank(), id, name: text(o.name), event: num(o.event, 1, 38, null), ids, bank, ft: Math.round(num(o.ft, 1, 5, 1)), sell: { ...Object.fromEntries(Object.entries(obj(o.sell)).filter(([i, v]) => known(+i) && num(v, 1, 30, 0))), ...paid }, used: arr(o.used).filter(u => u && CHIP[u.c] && gwOk(u.gw)).map(u => ({ c: u.c, gw: +u.gw })).slice(0, 10), moves, chips: o.v === 2 ? keepG(o.chips, c => typeof c === "string" && CHIP[c]) : {}, lines: keepG(o.lines, line), log, example: false };
+  return { ...blank(), id, name: text(o.name), event: num(o.event, 1, 38, null), ids, bank, ft: Math.round(num(o.ft, 1, 5, 1)), sell: { ...Object.fromEntries(Object.entries(obj(o.sell)).filter(([i, v]) => known(+i) && num(v, 1, 30, 0))), ...paid }, used: arr(o.used).filter(u => u && CHIP[u.c] && gwOk(u.gw)).map(u => ({ c: u.c, gw: +u.gw })).slice(0, 10), moves, chips: o.v === 2 ? keepG(o.chips, c => typeof c === "string" && CHIP[c]) : {}, lines: keepG(o.lines, line), fh: Object.fromEntries(Object.entries(keepG(o.fh, v => v && full(v.ids))).map(([g, v]) => [g, { ids: v.ids, line: line(v.line) ? v.line : null }])), log, example: false };
 }
 /* The data files are rebuilt every day from other people's sources. If one ever arrives damaged, show a message instead of a broken or unsafe page. */
 const sound = d => Array.isArray(d.gws) && d.gws.length && d.players.length > 200 && d.teams.length === 20 && d.teams.every(t => /^[A-Z]{3}$/.test(t.short)) && (c => d.players.every(p => Number.isInteger(p.id) && c.has(p.team) && FPL.NEED[p.pos] && p.x.length === d.gws.length && [...p.x, p.price, p.own].every(Number.isFinite)) && d.matches.every(m => c.has(m.h) && c.has(m.a)))(new Set(d.teams.map(t => t.short)));
@@ -84,16 +84,27 @@ function example() {                                        // most-owned legal 
 const made = () => T.moves.filter(m => m.done);
 const sells = () => ({ ...T.sell, ...Object.fromEntries(made().map(m => { const now = by.get(m.in).price; return [m.in, now > m.paid ? m.paid + Math.floor(Math.round((now - m.paid) * 10) / 2) / 10 : now]; })) });
 const worth = p => sells()[p.id] || p.price;                  // what FPL pays you for a player you own
+/* A Free Hit week plays its own 15. T.fh holds one once the user has touched it: { ids, line }. Until then the page shows the model's best squad for the money they have,
+   which is what their players sell for plus the bank. Players they already own cost their selling price. */
+const HITS = new Map();
+function modelHit(g, money, own) {
+  const k = `${g}|${money}|${JSON.stringify(own)}`; if (!HITS.has(k)) { const seed = D.best[D.gws[g]].squad.map(i => by.get(i)); HITS.set(k, (FPL.hit(D.players, g, money, own, seed) || seed.map(p => p.id)).map(i => by.get(i))); } return HITS.get(k);
+}
+const hold = r => T.fh[r.g] ||= { ids: r.squad.map(p => p.id), line: null };
+/* What a player costs to bring in, what one frees up when they go, and the weeks a change is judged on. A Free Hit only looks at its own gameweek. */
+const price = (r, p) => (r.own && r.own[p.id]) || p.price, gets = (r, p) => r.own ? price(r, p) : worth(p);
+const view = r => r.own ? { to: r.g + 1, chips: {}, sell: r.own, own: r.own } : { to: Math.min(D.gws.length, r.g + 5), chips: T.chips, sell: sells() };
 function replay() {
   let sq = T.ids.map(i => by.get(i)), bank = T.bank, ft = T.ft; const out = [], good = [];
   for (let g = 0; g < W; g++) {
     const chip = T.chips[g] || "", mv = [], dn = [], before = sq; let start = sq, cash = bank;      // start and cash: the squad and bank once this week's done transfers are in
     for (const m of T.moves.filter(m => m.g === g).sort((a, b) => !!b.done - !!a.done)) {
-      const o = by.get(m.out), i = by.get(m.in); if (chip === "fh") { if (m.done) good.push(m); continue; } if (!sq.includes(o) || sq.includes(i)) continue;
+      const o = by.get(m.out), i = by.get(m.in); if (chip === "fh") { good.push(m); continue; } if (!sq.includes(o) || sq.includes(i)) continue;
       sq = sq.map(p => p === o ? i : p); bank = r1(bank - (m.done ? m.cost : i.price - worth(o))); good.push(m); if (m.done) { dn.push(m); start = sq; cash = bank; } else mv.push(m);
     }
-    const n = dn.length + sq.filter(p => !start.includes(p)).length, free = chip === "wc" || chip === "fh", hit = free ? 0 : Math.max(0, n - ft) * 4, play = chip === "fh" ? D.best[D.gws[g]].squad.map(i => by.get(i)) : sq, l = (chip !== "fh" && T.lines[g] && FPL.manual(play, g, T.lines[g])) || FPL.lineup(play, g);
-    out.push({ g, before, start, cash, squad: sq, bank, ft, moves: mv, made: dn, n, hit, chip, l, pts: l.pts + (chip === "tc" ? l.captain.x[g] : 0) + (chip === "bb" ? l.benchPts : 0) - hit, errs: FPL.check(sq).concat(bank < -0.001 ? [`£${f1(-bank)}m over budget`] : []) });
+    const n = dn.length + sq.filter(p => !start.includes(p)).length, free = chip === "wc" || chip === "fh", hit = free ? 0 : Math.max(0, n - ft) * 4, was = T.fh[g], own = chip === "fh" ? Object.fromEntries(sq.map(p => [p.id, worth(p)])) : null, money = own && r1(bank + sum(sq, worth)), play = !own ? sq : was ? was.ids.map(i => by.get(i)) : modelHit(g, money, own);
+    const line = own ? was && was.line : T.lines[g], l = (line && FPL.manual(play, g, line)) || FPL.lineup(play, g), left = own ? r1(money - sum(play, p => own[p.id] || p.price)) : bank;
+    out.push({ g, before, start, cash, squad: play, own, money, mine: !!(own && was), bank: left, ft, moves: mv, made: dn, n, hit, chip, l, pts: l.pts + (chip === "tc" ? l.captain.x[g] : 0) + (chip === "bb" ? l.benchPts : 0) - hit, errs: FPL.check(play).concat(left < -0.001 ? [`£${f1(-left)}m over budget`] : []) });
     if (!free) ft = Math.min(5, Math.max(0, ft - n) + 1);
   }
   T.moves = good; return out;
@@ -101,11 +112,14 @@ function replay() {
 
 /* Changes the user makes by hand. A line-up is stored only once they touch it; until then the best one is shown. */
 const lineOf = l => ({ xi: l.xi.map(p => p.id), bench: l.bench.map(p => p.id), c: l.captain.id, v: l.vice.id });
-const own = fn => { const r = replay()[T.g]; edit(() => { const L = lineOf(r.l); fn(L); T.lines[T.g] = L; }); };
+const own = fn => { const r = replay()[T.g]; edit(() => { const L = lineOf(r.l); fn(L); if (r.own) hold(r).line = L; else T.lines[T.g] = L; }); };
 function sub(a, b) { own(L => { const at = i => L.xi.includes(i) ? [L.xi, L.xi.indexOf(i)] : [L.bench, L.bench.indexOf(i)], [p, x] = at(a), [q, y] = at(b); p[x] = b; q[y] = a; for (const k of ["c", "v"]) if (!L.xi.includes(L[k])) L[k] = null; }); }
-const relabel = (from, to, g0) => { for (const g in T.lines) if (+g >= g0) { const L = T.lines[g], f = i => i === from ? to : i; T.lines[g] = { xi: L.xi.map(f), bench: L.bench.map(f), c: f(L.c), v: f(L.v) }; } };
+const renamed = (L, from, to) => { const f = i => i === from ? to : i; return { xi: L.xi.map(f), bench: L.bench.map(f), c: f(L.c), v: f(L.v) }; }, relabel = (from, to, g0) => { for (const g in T.lines) if (+g >= g0) T.lines[g] = renamed(T.lines[g], from, to); };
 /* Swapping out someone who is only planned for this gameweek changes that transfer rather than adding another, as on FPL. */
-const buy = (outId, inId) => { const k = T.moves.find(m => !m.done && m.g === T.g && m.in === outId); if (!k) T.moves.push({ g: T.g, out: outId, in: inId }); else if (k.out === inId) T.moves.splice(T.moves.indexOf(k), 1); else k.in = inId; relabel(outId, inId, T.g); };
+const buy = (outId, inId) => {
+  if (T.chips[T.g] === "fh") { const h = hold(replay()[T.g]); h.ids = h.ids.map(i => i === outId ? inId : i); if (h.line) h.line = renamed(h.line, outId, inId); return; }
+  const k = T.moves.find(m => !m.done && m.g === T.g && m.in === outId); if (!k) T.moves.push({ g: T.g, out: outId, in: inId }); else if (k.out === inId) T.moves.splice(T.moves.indexOf(k), 1); else k.in = inId; relabel(outId, inId, T.g);
+};
 /* Takes a transfer back. If the player it brought in was sold again later, that later sale becomes a sale of the original player. */
 function drop(m) {
   const k = T.moves.indexOf(m); if (k < 0) return; T.moves.splice(k, 1); const n = T.moves.find((x, j) => j >= k && x.g >= m.g && x.out === m.in);
@@ -133,16 +147,17 @@ function drawTeam() {
   const s = by.get(sel);
   $("teambox").open ||= T.example; $("tm-title").textContent = `${T.example ? "Example squad" : T.name || "Your squad"}, gameweek ${gw}`;
   $("tm-sub").textContent = `${f1(r.pts)} expected points. ${r.bank < -0.001 ? `£${f1(-r.bank)}m short` : `£${f1(r.bank)}m in the bank`}, ${r.n && r.chip !== "wc" ? `${Math.max(0, r.ft - r.n)} of ` : ""}${r.ft} free transfer${r.ft > 1 ? "s" : ""}${r.n && r.chip !== "wc" ? " left" : ""}${r.hit ? `, a ${r.hit}-point hit` : ""}.${r.errs.length ? " Problem: " + r.errs.join(", ") + "." : ""}`;
-  $("tm-help").textContent = r.chip === "fh" ? "This is the best Free Hit squad for £100m." : s ? `${s.name} is selected. Tap a highlighted player to swap places, or use the panel.` : "Tap a player to sub, captain or transfer them.";
-  pitch($("tm-pitch"), r.l, { btn: r.chip !== "fh", sel, can: s && r.chip !== "fh" ? p => FPL.canSwap(r.l, s, p) : null, tc: r.chip === "tc", bb: r.chip === "bb", fresh: new Set(r.moves.map(m => m.in)), val: p => p.x[T.g], show: f1, fx: p => fix(p.team, T.g) });
+  const bad = FPL.check(r.squad); if (r.own) $("tm-sub").textContent = `${f1(r.pts)} expected points. ${r.bank < -0.001 ? `£${f1(-r.bank)}m over` : `£${f1(r.bank)}m left of`} your £${f1(r.money)}m Free Hit budget. Changes are free, and your normal squad comes back after this gameweek.${bad.length ? " Problem: " + bad.join(", ") + "." : ""}`;
+  $("tm-help").textContent = r.own && !s ? `${r.mine ? "This is your own Free Hit squad." : "This is the model's best Free Hit squad for your budget."} Tap a player to change it.` : s ? `${s.name} is selected. Tap a highlighted player to swap places, or use the panel.` : "Tap a player to sub, captain or transfer them.";
+  pitch($("tm-pitch"), r.l, { btn: true, sel, can: s ? p => FPL.canSwap(r.l, s, p) : null, tc: r.chip === "tc", bb: r.chip === "bb", fresh: new Set(r.moves.map(m => m.in)), val: p => p.x[T.g], show: f1, fx: p => fix(p.team, T.g) });
   if (T.example) say("This is an example made of the most-owned players. Load your own team above to replace it.");
   drawEleven(Q, r); drawMade(Q[0]); drawPlan(Q, r); drawMarket(r); drawPlayer(r);
 }
 /* The best 11 of the 15, and the subs that get there. Compared with the pitch if the user has changed it, otherwise with the line-up they had the gameweek before. */
 function drawEleven(Q, r) {
-  const g = T.g, up = v => v < .05 ? "under 0.1" : "+" + f1(v), names = L => L.map(p => esc(p.name)).join(", "); $("eleven").hidden = r.chip === "fh"; if (r.chip === "fh") return;
+  const g = T.g, up = v => v < .05 ? "under 0.1" : "+" + f1(v), names = L => L.map(p => esc(p.name)).join(", ");
   const last = Q.slice(0, g).reverse().find(w => w.chip !== "fh"), was = last ? [...last.l.xi, ...last.l.bench] : Q[0].before, now = r.squad.filter(p => !was.includes(p)), gone = was.filter(p => !r.squad.includes(p));
-  const ids = was.map(p => { if (!gone.includes(p)) return p.id; const k = now.findIndex(n => n.pos === p.pos); return k < 0 ? 0 : now.splice(k, 1)[0].id; }), ref = r.l.own ? r.l : T.example && !last ? null : FPL.manual(r.squad, g, { xi: ids.slice(0, 11), bench: ids.slice(11) });
+  const ids = was.map(p => { if (!gone.includes(p)) return p.id; const k = now.findIndex(n => n.pos === p.pos); return k < 0 ? 0 : now.splice(k, 1)[0].id; }), ref = r.l.own ? r.l : r.own || (T.example && !last) ? null : FPL.manual(r.squad, g, { xi: ids.slice(0, 11), bench: ids.slice(11) });
   const S = FPL.subs(ref || r.l, g), b = S.best, cap = r.l.own ? (b.captain.x[g] - r.l.captain.x[g]) * (r.chip === "tc" ? 2 : 1) : 0, gain = sum(S.subs, s => s.gain) + (cap > 1e-9 ? cap : 0), shape = ["DEF", "MID", "FWD"].map(k => b.xi.filter(p => p.pos === k).length).join("-");
   $("best").textContent = r.chip === "bb" ? "Use the best captain" : "Use my best 11";
   if (r.chip === "bb") {      // everyone scores, so there is no best 11, only a best captain
@@ -154,30 +169,30 @@ function drawEleven(Q, r) {
   $("el").innerHTML = `<p><b>Start (${shape}):</b> ${names(b.xi)}.</p><p><b>Bench, in order:</b> ${names(b.bench)}.</p><p><b>Captain:</b> ${esc(b.captain.name)}. <b>Vice-captain:</b> ${esc(b.vice.name)}.</p>` + (!ref ? "" : `<h4>Subs that gain points</h4>` +
     (S.subs.map(s => `<div class="li"><div><strong>${who(s.on)} on, ${who(s.off)} off</strong><small>${f1(s.on.x[g])} expected points against ${f1(s.off.x[g])}</small></div><div class="n">${up(r1(s.on.x[g]) - r1(s.off.x[g]))}</div>${r.l.own && FPL.canSwap(r.l, s.on, s.off) ? `<button type="button" class="q" data-on="${s.on.id}" data-off="${s.off.id}">Sub</button>` : ""}</div>`).join("") +
     (cap > .001 ? `<div class="li"><div><strong>Captain ${esc(b.captain.name)}, not ${esc(r.l.captain.name)}</strong><small>The captain's points count ${r.chip === "tc" ? "three times" : "twice"}</small></div><div class="n">${up(cap)}</div></div>` : "") || "<p>None. This is already your best 11.</p>") +
-    `<p class="note">${r.l.own ? "Compared with the line-up on the pitch." : last ? `Compared with your gameweek ${D.gws[last.g]} line-up. The pitch already shows the best 11.` : "Compared with your line-up at the last deadline, because FPL keeps later changes private. The pitch already shows the best 11."}</p>`);
+    `<p class="note">${r.l.own ? "Compared with the line-up on the pitch." : !ref ? "The pitch already shows the best 11." : last ? `Compared with your gameweek ${D.gws[last.g]} line-up. The pitch already shows the best 11.` : "Compared with your line-up at the last deadline, because FPL keeps later changes private. The pitch already shows the best 11."}</p>`);
 }
 /* What extra transfers would cost in points, on top of what this gameweek already has. */
-const costs = (r, L) => { if (r.chip === "wc") return 0; const sq = r.squad.map(p => { const m = L.find(m => m.out === p); return m ? m.in : p; }); return Math.max(0, Math.max(0, r.made.length + sq.filter(p => !r.start.includes(p)).length - r.ft) * 4 - r.hit); };
+const costs = (r, L) => { if (r.chip === "wc" || r.own) return 0; const sq = r.squad.map(p => { const m = L.find(m => m.out === p); return m ? m.in : p; }); return Math.max(0, Math.max(0, r.made.length + sq.filter(p => !r.start.includes(p)).length - r.ft) * 4 - r.hit); };
 /* Everyone the user could sign with one transfer: each player who fits the budget and the 3-per-club limit, swapped for whoever's sale gains the most. */
 const mk = { pos: "", out: 0, n: 10 };
 function options(r, ins, outs) {
-  const to = Math.min(D.gws.length, T.g + 5), s = p => sum(p.x.slice(T.g, to), v => v), sl = sells(), cnt = {}, S = new Map(); r.squad.forEach(p => cnt[p.team] = (cnt[p.team] || 0) + 1);
-  const sc = p => S.get(p) ?? (S.set(p, s(p)), S.get(p)), O = outs.map(o => [o, r.bank + (sl[o.id] || o.price)]).sort((a, b) => sc(a[0]) - sc(b[0]));
-  const all = ins.flatMap(p => O.filter(([o, cash]) => o.pos === p.pos).map(([o, cash]) => ({ in: p, out: o, bank: r1(cash - p.price), ok: cash - p.price > -1e-6 && (cnt[p.team] || 0) - (o.team === p.team) < 3, club: (cnt[p.team] || 0) - (o.team === p.team) >= 3, d: sc(p) - sc(o) })));
-  const base = FPL.horizon(r.squad, T.g, to, T.chips); return { all, left: to - T.g, gain: m => FPL.horizon(r.squad.map(p => p === m.out ? m.in : p), T.g, to, T.chips) - base };
+  const { to, chips } = view(r), s = p => sum(p.x.slice(T.g, to), v => v), cnt = {}, S = new Map(); r.squad.forEach(p => cnt[p.team] = (cnt[p.team] || 0) + 1);
+  const sc = p => S.get(p) ?? (S.set(p, s(p)), S.get(p)), O = outs.map(o => [o, r.bank + gets(r, o)]).sort((a, b) => sc(a[0]) - sc(b[0]));
+  const all = ins.flatMap(p => O.filter(([o, cash]) => o.pos === p.pos).map(([o, cash]) => ({ in: p, out: o, bank: r1(cash - price(r, p)), ok: cash - price(r, p) > -1e-6 && (cnt[p.team] || 0) - (o.team === p.team) < 3, club: (cnt[p.team] || 0) - (o.team === p.team) >= 3, d: sc(p) - sc(o) })));
+  const base = FPL.horizon(r.squad, T.g, to, chips); return { all, left: to - T.g, gain: m => FPL.horizon(r.squad.map(p => p === m.out ? m.in : p), T.g, to, chips) - base };
 }
 function drawMarket(r) {
-  const box = $("market"); box.hidden = r.chip === "fh"; if (box.hidden) return; const cost = r.chip === "wc" ? 0 : r.n >= r.ft ? 4 : 0;
+  const free = r.chip === "wc" || r.own, cost = !free && r.n >= r.ft ? 4 : 0;
   if (!r.squad.some(p => p.id === mk.out)) mk.out = 0;
   $("mk-out").innerHTML = `<option value="0">Anyone` + FPL.ORDER.flatMap(k => r.squad.filter(p => p.pos === k)).map(p => `<option value="${p.id}">${esc(p.name)}`).join(""); $("mk-out").value = mk.out; $("mk-pos").value = mk.pos;
-  $("mk-facts").innerHTML = [["Free transfers left", r.chip === "wc" ? "No limit" : `${Math.max(0, r.ft - r.n)} of ${r.ft}`], ["In the bank", `£${f1(r.bank)}m`], ["Your next transfer", cost ? "Costs 4 points" : "Free"]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
+  $("mk-facts").innerHTML = [["Free transfers left", free ? "No limit" : `${Math.max(0, r.ft - r.n)} of ${r.ft}`], [r.own ? "Free Hit money left" : "In the bank", `${r.bank < -0.001 ? "−" : ""}£${f1(Math.abs(r.bank))}m`], ["Your next transfer", cost ? "Costs 4 points" : "Free"]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
   const have = new Set(r.squad), outs = r.squad.filter(p => mk.out ? p.id === mk.out : !mk.pos || p.pos === mk.pos), o = options(r, D.players.filter(p => !have.has(p) && p.st !== "u"), outs), seen = new Set();
   const fit = o.all.filter(m => m.ok), L = fit.filter(m => !seen.has(m.in) && seen.add(m.in)).sort((a, b) => b.d - a.d);      // first a quick order, then the exact gain for the best of them
   const short = new Set(L.slice(0, Math.max(40, mk.n + 10)).map(m => m.in)), best = new Map(); for (const m of fit) if (short.has(m.in)) { m.gain = o.gain(m); if (!best.has(m.in) || m.gain > best.get(m.in).gain) best.set(m.in, m); }
   const top = [...best.values()].sort((a, b) => b.gain - a.gain);
-  $("mk-t").textContent = `Transfers available for gameweek ${D.gws[T.g]}`;
-  $("mk-note").textContent = L.length ? `${L.length} players fit your budget. Points gained are over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit. Tap a name for stats and fixtures.` : "";
-  $("mk-list").innerHTML = top.slice(0, mk.n).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>${who(m.in)}</strong><small>${m.in.team} ${POSN[m.in.pos].toLowerCase()}, £${f1(m.in.price)}m, ${esc(fix(m.in.team, T.g))}. For ${esc(m.out.name)}, leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div><button type="button" class="q" data-buy="${m.out.id},${m.in.id}">Buy</button></div>`; }).join("") || `<p>${r.errs.length ? "Fix the problem above to see who you can sign." : "Nobody fits. Try selling someone else."}</p>`;
+  $("mk-t").textContent = `${r.own ? "Players for your Free Hit in" : "Transfers available for"} gameweek ${D.gws[T.g]}`;
+  $("mk-note").textContent = L.length ? `${L.length} players fit your budget. Points gained are ${r.own ? "for this gameweek" : `over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit`}. Tap a name for stats and fixtures.` : "";
+  $("mk-list").innerHTML = top.slice(0, mk.n).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>${who(m.in)}</strong><small>${m.in.team} ${POSN[m.in.pos].toLowerCase()}, £${f1(price(r, m.in))}m, ${esc(fix(m.in.team, T.g))}. For ${esc(m.out.name)}, leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div><button type="button" class="q" data-buy="${m.out.id},${m.in.id}">Buy</button></div>`; }).join("") || `<p>${r.errs.length ? "Fix the problem above to see who you can sign." : "Nobody fits. Try selling someone else."}</p>`;
   $("mk-more").hidden = L.length <= mk.n;
 }
 /* A transfer the user can't afford: second transfers that would pay for it, shown in the same box as the player card. */
@@ -187,10 +202,10 @@ const varied = L => { const n = {}; return L.filter(o => { const k = o.moves[0].
 const planned = r => r.moves.map(m => m.in);
 function openFund(outId, inId) {
   const r = replay()[T.g], o = by.get(outId), i = by.get(inId); if (!r.squad.includes(o) || r.squad.includes(i)) return; fundFor = [outId, inId];
-  const to = Math.min(D.gws.length, T.g + 5), n = to - T.g, left = r1(r.bank + worth(o) - i.price), F = FPL.fund(r.squad.map(p => p === o ? i : p), left, D.players, T.g, to, { sell: sells(), lock: [...planned(r), inId], chips: T.chips, base: FPL.horizon(r.squad, T.g, to, T.chips) });
+  const c = view(r), { to } = c, n = to - T.g, left = r1(r.bank + gets(r, o) - price(r, i)), F = FPL.fund(r.squad.map(p => p === o ? i : p), left, D.players, T.g, to, { ...c, lock: [...planned(r), inId], base: FPL.horizon(r.squad, T.g, to, c.chips) });
   const L = varied(fundBy === "money" ? [...F.list].sort((a, b) => b.bank - a.bank || b.gain - a.gain) : F.list), tab = (k, t) => `<button type="button" class="q" data-fsort="${k}" aria-pressed="${fundBy === k}">${t}</button>`;
   $("pb-shirt").innerHTML = shirt(i.team); $("pb-name").textContent = `Find £${f1(-left)}m for ${i.name}`; $("pb-sub").textContent = `${o.name} to ${i.name} leaves you £${f1(-left)}m short in gameweek ${D.gws[T.g]}.`;
-  $("pb").innerHTML = L.length ? `<p>Add one of these to pay for it. Points are for both transfers together over ${n} gameweek${n > 1 ? "s" : ""}, before any hit.</p><div class="row" role="group" aria-label="Sort by">${tab("points", "Most points")}${tab("money", "Most money left")}</div>` +
+  $("pb").innerHTML = L.length ? `<p>Add one of these to pay for it. Points are for both transfers together ${r.own ? "this gameweek" : `over ${n} gameweek${n > 1 ? "s" : ""}, before any hit`}.</p><div class="row" role="group" aria-label="Sort by">${tab("points", "Most points")}${tab("money", "Most money left")}</div>` +
     L.map(m => { const [x] = m.moves, hit = costs(r, [{ out: o, in: i }, x]); return `<div class="li"><div><strong>${who(x.out)} to ${who(x.in)}</strong><small>Frees £${f1(m.free)}m, leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div><button type="button" data-both="${outId},${inId},${x.out.id},${x.in.id}">Add both</button></div>`; }).join("")
     : `<p>One more transfer can't free up that much.${F.most ? ` The most you can free is £${f1(F.most.free)}m, by swapping ${who(F.most.out)} for ${who(F.most.in)}.` : ""} Try a cheaper player, or make a cheaper swap first and come back.</p>`;
   if ($("pbox").open) $("pb").querySelector("[data-fsort][aria-pressed=true]")?.focus(); else $("pbox").showModal(); $("pbox").scrollTop = 0;
@@ -198,10 +213,10 @@ function openFund(outId, inId) {
 /* The player card. It opens from any name or shirt, and can plan the transfer too. */
 function openCard(id) {
   const p = by.get(id); if (!p) return; const r = replay()[T.g], mine = r.squad.includes(p); let extra = "";
-  if (mine) extra = r.chip === "fh" ? "" : `<p><button type="button" data-pick="${p.id}">Sub, captain or transfer out</button></p>`;
-  else if (r.chip !== "fh" && p.st !== "u") {
+  if (mine) extra = `<p><button type="button" data-pick="${p.id}">Sub, captain or transfer out</button></p>`;
+  else if (p.st !== "u") {
     const o = options(r, [p], r.squad); o.all.forEach(m => m.gain = o.gain(m));
-    extra = `<details><summary>Bring into ${T.example ? "the example squad" : "your team"} for gameweek ${D.gws[T.g]}</summary>${o.all.sort((a, b) => b.ok - a.ok || b.gain - a.gain).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>For ${who(m.out)}</strong><small>${m.ok ? `Leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}` : `<span class="flag">${m.club ? `You already have 3 from ${p.team}` : `£${f1(-m.bank)}m over budget`}</span>`}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div>${!m.ok && !m.club && m.bank < 0 ? finder(m.out, p, -m.bank) : `<button type="button" class="q" data-buy="${m.out.id},${p.id}" ${m.ok ? "" : "disabled"}>Buy</button>`}</div>`; }).join("")}<p class="note">Points gained over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit.</p></details>`;
+    extra = `<details><summary>Bring into ${r.own ? "the Free Hit squad" : T.example ? "the example squad" : "your team"} for gameweek ${D.gws[T.g]}</summary>${o.all.sort((a, b) => b.ok - a.ok || b.gain - a.gain).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>For ${who(m.out)}</strong><small>${m.ok ? `Leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}` : `<span class="flag">${m.club ? `You already have 3 from ${p.team}` : `£${f1(-m.bank)}m over budget`}</span>`}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div>${!m.ok && !m.club && m.bank < 0 ? finder(m.out, p, -m.bank) : `<button type="button" class="q" data-buy="${m.out.id},${p.id}" ${m.ok ? "" : "disabled"}>Buy</button>`}</div>`; }).join("")}<p class="note">Points gained ${r.own ? "this gameweek" : `over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit`}.</p></details>`;
   }
   const club = D.teams.find(t => t.short === p.team).name; $("pb-shirt").innerHTML = shirt(p.team); $("pb-name").textContent = p.name; $("pb-sub").textContent = `${p.full}, ${club}, ${POSN[p.pos].toLowerCase()}`;
   $("pb").innerHTML = Player.html(p, { D, R, esc, f1, club, extra: extra + LivePage.card(p.id), fix: (t, g) => teamFix[t + g] || [] }); if (!$("pbox").open) $("pbox").showModal(); $("pbox").scrollTop = 0;
@@ -211,7 +226,7 @@ let madeMsg = "";
 function drawMade(r) {
   const row = (m, small, b) => `<div class="li"><div><strong>${who(by.get(m.out))} to ${who(by.get(m.in))}</strong><small>${small}</small></div>${b}</div>`, key = m => `${m.out},${m.in}`, saved = made(); $("madebox").hidden = T.example; if (T.example) return;
   $("made-t").textContent = `Gameweek ${D.gw} transfers`;
-  $("made").innerHTML = `<p>${r.moves.length ? "Made these on FPL? Save them so your squad, bank and free transfers here match. This site can't make transfers for you." : saved.length ? "These are saved, so your squad here matches FPL. Reverse one to get the old player back." : "Made a transfer on FPL? Tap the player who left, buy the new one, then save it here so your squad matches."}</p>` +
+  $("made").innerHTML = `<p>${r.own ? "On a Free Hit your normal squad stays as it is and comes back next gameweek, so there's nothing to save here. Make the Free Hit itself on FPL, because this site can't do it for you." : r.moves.length ? "Made these on FPL? Save them so your squad, bank and free transfers here match. This site can't make transfers for you." : saved.length ? "These are saved, so your squad here matches FPL. Reverse one to get the old player back." : "Made a transfer on FPL? Tap the player who left, buy the new one, then save it here so your squad matches."}</p>` +
     saved.map(m => row(m, "Saved to your team", `<button type="button" class="q" data-rev="${key(m)}">Reverse</button>`)).join("") + r.moves.map(m => row(m, r.bank < -0.001 ? `<span class="flag">£${f1(-r.bank)}m over budget, so FPL won't accept it</span>` : "Planned, not saved yet", `${r.bank < -0.001 ? `<button type="button" class="q" data-no="${key(m)}">Remove</button> ` : ""}<button type="button" data-save="${key(m)}">Save</button>`)).join("") +
     `<p class="err" role="alert">${esc(madeMsg)}</p>` + (r.moves.length > 1 || saved.length > 1 ? `<div class="row">${r.moves.length > 1 ? `<button type="button" data-save="all">Save all ${r.moves.length} to my team</button>` : ""}${saved.length > 1 ? `<button type="button" class="q" data-rev="all">Reverse all ${saved.length}</button>` : ""}</div>` : ""); madeMsg = "";
 }
@@ -247,16 +262,29 @@ function liveNow() {
   if (pts !== was || k !== liveKey) drawSeason(); liveKey = k;
 }
 function drawPlan(Q, r) {
-  const nm = m => m.map(x => `${who(x.out)} to ${who(x.in)}`).join("<br>"), to = Math.min(D.gws.length, T.g + 5), left = to - T.g; sugg = [];
-  if (r.chip !== "fh" && r.bank < -0.001 && !FPL.check(r.squad).length) {
-    const F = FPL.fund(r.squad, r.bank, D.players, T.g, to, { sell: sells(), lock: planned(r), chips: T.chips }); sugg = varied(F.list).slice(0, 5);
+  const nm = m => m.map(x => `${who(x.out)} to ${who(x.in)}`).join("<br>"), c = view(r), { to } = c, left = to - T.g; sugg = []; $("sugg-t").textContent = r.own ? "Your Free Hit squad" : "Suggested transfers";
+  if (r.own) return drawHit(r), drawTotal(Q, r);
+  if (r.bank < -0.001 && !FPL.check(r.squad).length) {
+    const F = FPL.fund(r.squad, r.bank, D.players, T.g, to, { ...c, lock: planned(r) }); sugg = varied(F.list).slice(0, 5);
     $("sugg").innerHTML = sugg.length ? `<p>Your plan is £${f1(-r.bank)}m over budget. One of these would pay for it. The points are what it adds or costs over ${left} gameweek${left > 1 ? "s" : ""}, before any hit.</p>` + sugg.map((o, i) => { const hit = costs(r, o.moves); return `<div class="li"><div><strong>${nm(o.moves)}</strong><small>Frees £${f1(o.free)}m, leaves £${f1(o.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">${o.gain > 0 ? "+" : ""}${f1(o.gain)}</div><button type="button" class="q" data-s="${i}">Add</button></div>`; }).join("")
       : `<p>Your plan is £${f1(-r.bank)}m over budget, and one more transfer can't free up that much. Remove a transfer from your plan.</p>`;
-  } else if (r.chip === "fh" || r.errs.length) $("sugg").innerHTML = `<p>${r.errs.length ? "Fix the problem above to see suggestions." : "A Free Hit squad only lasts one gameweek, so there's nothing to transfer."}</p>`;
+  } else if (r.errs.length) $("sugg").innerHTML = "<p>Fix the problem above to see suggestions.</p>";
   else {
-    const m = FPL.moves(r.squad, r.bank, D.players, T.g, to, { sell: sells(), chips: T.chips }); sugg = [...m.one.slice(0, 3), ...m.two.slice(0, 2)];
+    const m = FPL.moves(r.squad, r.bank, D.players, T.g, to, c); sugg = [...m.one.slice(0, 3), ...m.two.slice(0, 2)];
     $("sugg").innerHTML = `<p class="note">Extra points over ${left} gameweek${left > 1 ? "s" : ""}, before any hit.</p>` + (sugg.map((o, i) => { const hit = costs(r, o.moves); return `<div class="li"><div><strong>${nm(o.moves)}</strong><small>Leaves £${f1(o.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}</small></div><div class="n">+${f1(o.gain)}</div><button type="button" class="q" data-s="${i}">Add</button></div>`; }).join("") || "<p>No transfer improves this squad.</p>") + `<button type="button" class="lk" data-all="1">See everyone you can sign</button>`;
   }
+  drawTotal(Q, r);
+}
+/* A Free Hit week: how the squad compares with the model's, changes that would help or pay for it, and ways to start again. */
+function drawHit(r) {
+  const g = T.g, gw = D.gws[g], c = view(r), top = modelHit(g, r.money, r.own), best = FPL.lineup(top, g).pts, up = v => (v > 0 ? "+" : "") + f1(v), over = r.bank < -0.001;
+  const full = FPL.check(r.squad).length, F = full || !r.mine ? [] : over ? varied(FPL.fund(r.squad, r.bank, D.players, g, c.to, c).list).slice(0, 5) : FPL.moves(r.squad, r.bank, D.players, g, c.to, { ...c, double: false }).one.slice(0, 5); sugg = F;
+  $("sugg").innerHTML = (r.mine ? `<p>${f1(r.pts)} expected points in gameweek ${gw}. The model's best squad for the same money gets ${f1(best)}.</p>` : `<p>This is the model's pick for gameweek ${gw}. Tap anyone on the pitch to swap, sub or captain them, or start from your own 15.</p>`) +
+    (full ? "<p>Fix the problem above to see suggestions.</p>" : over ? `<p>${F.length ? `You're £${f1(-r.bank)}m over budget. One of these would pay for it:` : `You're £${f1(-r.bank)}m over budget, and one more change can't free up that much.`}</p>` : F.length ? "<h4>Changes that gain points</h4>" : "") +
+    F.map((o, i) => { const [m] = o.moves; return `<div class="li"><div><strong>${who(m.out)} to ${who(m.in)}</strong><small>Leaves £${f1(o.bank)}m</small></div><div class="n">${up(o.gain)}</div><button type="button" class="q" data-s="${i}">Add</button></div>`; }).join("") +
+    `<div class="row">${r.mine ? `<button type="button" class="q" data-hit="model">Use the model's squad</button>` : ""}<button type="button" class="q" data-hit="own">Start from my own 15</button></div>`;
+}
+function drawTotal(Q, r) {
   const all = Q.flatMap(w => w.moves), q = Q[0], base = sum([...Array(W).keys()], g => FPL.lineup(q.start, g).pts) - (q.chip === "wc" || q.chip === "fh" ? 0 : Math.max(0, q.made.length - q.ft) * 4);
   $("plan").innerHTML = `<p>${f1(sum(Q, w => w.pts))} points over ${W} gameweeks. Making no ${q.made.length ? "more " : ""}transfers and playing no chips gives ${f1(base)}.</p>` + all.map(m => `<div class="li"><div><strong>${who(by.get(m.out))} to ${who(by.get(m.in))}</strong><small>Gameweek ${D.gws[m.g]}</small></div><button type="button" class="q" data-rm="${m.g},${m.out},${m.in}">Remove</button></div>`).join("");
   $("undo").disabled = !past.length; $("wild").hidden = r.chip !== "wc";
@@ -264,20 +292,20 @@ function drawPlan(Q, r) {
 
 /* The panel for the player who is selected on the pitch. */
 function drawPlayer(r) {
-  const o = by.get(sel), box = $("swap"); if (!o || r.chip === "fh" || !r.squad.includes(o)) { box.hidden = true; return; }
-  const on = r.l.xi.includes(o), to = Math.min(D.gws.length, T.g + 5); box.hidden = false;
+  const o = by.get(sel), box = $("swap"); if (!o || !r.squad.includes(o)) { box.hidden = true; return; }
+  const on = r.l.xi.includes(o), { to } = view(r); box.hidden = false;
   $("p-name").textContent = o.name; $("p-more").dataset.player = o.id;
-  $("p-info").innerHTML = `${o.news ? `<span class="flag">${esc(o.news)}.</span> ` : ""}${POSN[o.pos]}, ${o.team}. ${f1(o.x[T.g])} expected points this gameweek and ${f1(sum(o.x.slice(T.g, to), v => v))} over the next ${to - T.g}. Sells for £${f1(worth(o))}m.`;
+  $("p-info").innerHTML = `${o.news ? `<span class="flag">${esc(o.news)}.</span> ` : ""}${POSN[o.pos]}, ${o.team}. ${f1(o.x[T.g])} expected points this gameweek${to - T.g > 1 ? ` and ${f1(sum(o.x.slice(T.g, to), v => v))} over the next ${to - T.g}` : ""}. ${r.own ? "Costs you" : "Sells for"} £${f1(gets(r, o))}m.`;
   $("p-cap").hidden = $("p-vice").hidden = !on; $("p-cap").disabled = o === r.l.captain; $("p-vice").disabled = o === r.l.vice || o === r.l.captain;
   const L = [...r.l.xi, ...r.l.bench].filter(p => FPL.canSwap(r.l, o, p));
   $("p-subs").innerHTML = L.map(p => `<button type="button" class="q" data-sub="${p.id}">${esc(p.name)} ${f1(p.x[T.g])}</button>`).join("") || "<span>Nobody can swap with this player and keep a legal line-up.</span>"; $("p-subt").textContent = on ? "Take off for" : L.some(p => r.l.xi.includes(p)) ? "Bring on for, or change the bench order with" : "Change the bench order with";
   if ($("p-q").value !== query) $("p-q").value = query; drawTargets(r, o);
 }
 function drawTargets(r, o) {
-  const to = Math.min(D.gws.length, T.g + 5), s = p => sum(p.x.slice(T.g, to), v => v), cnt = {}; r.squad.forEach(p => { if (p !== o) cnt[p.team] = (cnt[p.team] || 0) + 1; }); const q = flat(query.trim());
-  const left = p => r1(r.bank + worth(o) - p.price), full = p => (cnt[p.team] || 0) >= 3, dear = p => left(p) < -1e-6 && p.price > worth(o); let L = D.players.filter(p => p.pos === o.pos && !r.squad.includes(p));
+  const { to } = view(r), s = p => sum(p.x.slice(T.g, to), v => v), cnt = {}; r.squad.forEach(p => { if (p !== o) cnt[p.team] = (cnt[p.team] || 0) + 1; }); const q = flat(query.trim());
+  const left = p => r1(r.bank + gets(r, o) - price(r, p)), full = p => (cnt[p.team] || 0) >= 3, dear = p => left(p) < -1e-6 && price(r, p) > gets(r, o); let L = D.players.filter(p => p.pos === o.pos && !r.squad.includes(p));
   L = q ? L.filter(p => flat(`${p.full} ${p.name} ${p.team} ${D.teams.find(t => t.short === p.team).name}`).includes(q)) : L.filter(p => left(p) > -1e-6 && !full(p));
-  $("p-list").innerHTML = L.sort((a, b) => s(b) - s(a)).slice(0, q ? 20 : 8).map(p => `<div class="li"><div><strong>${who(p)}</strong><small>${p.team}, £${f1(p.price)}m, ${esc(fix(p.team, T.g))}. ${full(p) ? `<span class="flag">You already have 3 from ${p.team}</span>` : left(p) > -1e-6 ? `Leaves £${f1(left(p))}m` : `<span class="flag">£${f1(-left(p))}m over budget</span>`}${p.news ? `. <span class="flag">${esc(p.news)}</span>` : ""}</small></div><div class="n">${f1(s(p))}</div>${dear(p) && !full(p) ? finder(o, p, -left(p)) : `<button type="button" class="q" data-in="${p.id}" ${full(p) ? "disabled" : ""}>Buy</button>`}</div>`).join("") || "<p>No player matches that.</p>";
+  $("p-list").innerHTML = L.sort((a, b) => s(b) - s(a)).slice(0, q ? 20 : 8).map(p => `<div class="li"><div><strong>${who(p)}</strong><small>${p.team}, £${f1(price(r, p))}m, ${esc(fix(p.team, T.g))}. ${full(p) ? `<span class="flag">You already have 3 from ${p.team}</span>` : left(p) > -1e-6 ? `Leaves £${f1(left(p))}m` : `<span class="flag">£${f1(-left(p))}m over budget</span>`}${p.news ? `. <span class="flag">${esc(p.news)}</span>` : ""}</small></div><div class="n">${f1(s(p))}</div>${dear(p) && !full(p) ? finder(o, p, -left(p)) : `<button type="button" class="q" data-in="${p.id}" ${full(p) ? "disabled" : ""}>Buy</button>`}</div>`).join("") || "<p>No player matches that.</p>";
   if (!q) $("p-list").innerHTML += `<p class="note">Want someone you can't afford? Search for them, and you'll get a second transfer that pays for it.</p>`;
 }
 
@@ -427,22 +455,24 @@ function boot(state) {
     const b = e.target.closest("button"); if (!b) return; const pick = (L, k) => k === "all" ? L : L.filter(m => `${m.out},${m.in}` === k); sel = null;
     if (b.dataset.rev) edit(() => pick(made(), b.dataset.rev).reverse().forEach(drop)); else if (b.dataset.no) edit(() => pick(replay()[0].moves, b.dataset.no).forEach(drop)); else { madeMsg = settle(pick(replay()[0].moves, b.dataset.save)); if (madeMsg) drawTeam(); }
   };
-  $("best").onclick = () => edit(() => { delete T.lines[T.g]; });
+  $("best").onclick = () => edit(() => { if (T.chips[T.g] !== "fh") delete T.lines[T.g]; else if (T.fh[T.g]) T.fh[T.g].line = null; });
   addEventListener("click", e => { const f = e.target.closest?.("[data-fund]"), b = e.target.closest?.("[data-player]"); if (f) openFund(...f.dataset.fund.split(",").map(Number)); else if (b) openCard(+b.dataset.player); });
+  const plans = () => T.chips[T.g] === "fh" ? "your Free Hit squad" : "your plan";
   const trade = e => {
     const f = e.target.closest("[data-fsort]"); if (f) { fundBy = f.dataset.fsort; return openFund(...fundFor); }
     const b = e.target.closest("[data-buy],[data-pick],[data-both]"); if (!b) return; $("pbox").close(); location.hash = "my-team"; back = null; query = "";
     if (b.dataset.pick) { sel = +b.dataset.pick; drawTeam(); setTimeout(() => $("tm-pitch").scrollIntoView({ block: "start" }), 50); return; }
-    const [o, i, o2, i2] = (b.dataset.buy || b.dataset.both).split(",").map(Number), nm = (x, y) => `${by.get(y).name} for ${by.get(x).name}`; sel = null; edit(() => { buy(o, i); if (o2) buy(o2, i2); }); const t = o2 ? `${nm(o, i)} and ${nm(o2, i2)} are now in your plan for gameweek ${D.gws[T.g]}.` : `${nm(o, i)} is now in your plan for gameweek ${D.gws[T.g]}.`; say(t); $("mk-note").textContent = `${t} ${$("mk-note").textContent}`;
+    const [o, i, o2, i2] = (b.dataset.buy || b.dataset.both).split(",").map(Number), nm = (x, y) => `${by.get(y).name} for ${by.get(x).name}`; sel = null; edit(() => { buy(o, i); if (o2) buy(o2, i2); }); const t = o2 ? `${nm(o, i)} and ${nm(o2, i2)} are now in ${plans()} for gameweek ${D.gws[T.g]}.` : `${nm(o, i)} is now in ${plans()} for gameweek ${D.gws[T.g]}.`; say(t); $("mk-note").textContent = `${t} ${$("mk-note").textContent}`;
   };
   $("pb").onclick = $("mk-list").onclick = trade; $("pb-x").onclick = () => $("pbox").close(); $("pbox").onclick = e => { if (e.target === $("pbox")) $("pbox").close(); };
   $("mk-pos").onchange = () => { mk.pos = $("mk-pos").value; mk.out = 0; mk.n = 10; drawMarket(replay()[T.g]); }; $("mk-out").onchange = () => { mk.out = +$("mk-out").value; mk.pos = ""; mk.n = 10; drawMarket(replay()[T.g]); }; $("mk-more").onclick = () => { mk.n += 20; drawMarket(replay()[T.g]); };
-  $("sugg").onclick = e => { if (e.target.closest("[data-all]")) return $("market").scrollIntoView({ block: "start" }); const b = e.target.closest("[data-s]"); if (b) { const o = sugg[+b.dataset.s]; sel = null; edit(() => o.moves.forEach(m => buy(m.out.id, m.in.id))); } };
+  $("sugg").onclick = e => { if (e.target.closest("[data-all]")) return $("market").scrollIntoView({ block: "start" }); const h = e.target.closest("[data-hit]"); if (h) { sel = null; const r = replay()[T.g]; return edit(() => { if (h.dataset.hit === "model") delete T.fh[T.g]; else T.fh[T.g] = { ids: r.before.map(p => p.id), line: null }; }); }
+    const b = e.target.closest("[data-s]"); if (b) { const o = sugg[+b.dataset.s]; sel = null; edit(() => o.moves.forEach(m => buy(m.out.id, m.in.id))); } };
   $("plan").onclick = e => { const b = e.target.closest("[data-rm]"); if (b) { const [g, o, i] = b.dataset.rm.split(",").map(Number); sel = null; edit(() => drop(T.moves.find(m => !m.done && m.g === g && m.out === o && m.in === i))); } };
-  const wipe = () => { const wc = made().length && T.chips[0] === "wc"; T.moves = made(); T.chips = wc ? { 0: "wc" } : {}; T.lines = {}; };      // done transfers stay, and so does the Wildcard they were made with
+  const wipe = () => { const wc = made().length && T.chips[0] === "wc"; T.moves = made(); T.chips = wc ? { 0: "wc" } : {}; T.lines = {}; T.fh = {}; };      // done transfers stay, and so does the Wildcard they were made with
   const placed = () => Object.fromEntries(Object.entries(T.chips).filter(([, c]) => c !== "wc"));      // "Plan it for me" plans around these. A Wildcard has its own button
   const busy = (b, fn) => { const t = b.textContent; b.textContent = "Working…"; b.disabled = true; setTimeout(() => { try { fn(); } finally { b.textContent = t; b.disabled = false; } }, 30); };
-  $("auto").onclick = () => busy($("auto"), () => { const q = replay()[0], r = FPL.plan(q.start, q.cash, Math.max(0, T.ft - q.made.length), D.players, W, { hits: $("hits").checked, sell: sells(), chips: placed() }); sel = null; edit(() => { const keepChips = placed(); wipe(); Object.assign(T.chips, keepChips); T.moves.push(...r.steps.flatMap(s => s.moves.map(m => ({ g: s.g, ...m })))); }); });
+  $("auto").onclick = () => busy($("auto"), () => { const q = replay()[0], r = FPL.plan(q.start, q.cash, Math.max(0, T.ft - q.made.length), D.players, W, { hits: $("hits").checked, sell: sells(), chips: placed() }); sel = null; edit(() => { const keepChips = placed(), hits = T.fh; wipe(); Object.assign(T.chips, keepChips); T.fh = hits; T.moves.push(...r.steps.flatMap(s => s.moves.map(m => ({ g: s.g, ...m })))); }); });
   $("wild").onclick = () => busy($("wild"), () => { const g = T.g; sel = null; edit(() => { T.moves = T.moves.filter(m => m.g !== g || m.done); delete T.lines[g]; const r = replay()[g], n = FPL.wild(r.squad, r.bank, D.players, g, Math.min(D.gws.length, g + 5), sells(), T.chips); T.moves.push(...n.map(m => ({ g, ...m }))); }); });
   $("undo").onclick = () => { if (past.length) { T = JSON.parse(past.pop()); sel = null; keep(); drawTeam(); } }; $("clear").onclick = () => { sel = null; edit(wipe); };
   signInBox(); $("signout").onclick = () => Store.signOut();

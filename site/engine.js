@@ -74,13 +74,14 @@
     return out;
   }
 
-  /* Best single and double moves for gameweek index `from`, valued over [from, to). Gains exclude any points hit. */
+  /* Best single and double moves for gameweek index `from`, valued over [from, to). Gains exclude any points hit.
+     opt.sell: what FPL pays for each player you own. opt.own: what those players cost to pick again, for a Free Hit, where you never really sold them. */
   function moves(squad, bank, players, from, to, opt = {}) {
     const P = opt.pool || pool(players, from, to), base = horizon(squad, from, to, opt.chips), have = new Set(squad.map(p => p.id)), lock = new Set(opt.lock || []), ban = new Set(opt.ban || []);
-    const cnt = {}, sell = p => (opt.sell && opt.sell[p.id]) || p.price; squad.forEach(p => cnt[p.team] = (cnt[p.team] || 0) + 1);
+    const cnt = {}, sell = p => (opt.sell && opt.sell[p.id]) || p.price, buy = p => (opt.own && opt.own[p.id]) || p.price; squad.forEach(p => cnt[p.team] = (cnt[p.team] || 0) + 1);
     const cand = [], score = p => { let v = 0; for (let g = from; g < to; g++) v += p.x[g]; return v; };
     for (const o of squad) { if (lock.has(o.id)) continue; const so = score(o);
-      for (const i of P) if (i.pos === o.pos && !have.has(i.id) && !ban.has(i.id) && (score(i) > so || i.price < o.price)) cand.push({ out: o, in: i, cost: i.price - sell(o), d: score(i) - so }); }
+      for (const i of P) if (i.pos === o.pos && !have.has(i.id) && !ban.has(i.id) && (score(i) > so || buy(i) < sell(o))) cand.push({ out: o, in: i, cost: buy(i) - sell(o), d: score(i) - so }); }
     const ok = l => { const c = { ...cnt }; let b = bank; for (const m of l) { c[m.out.team]--; c[m.in.team] = (c[m.in.team] || 0) + 1; b -= m.cost; } return b > -1e-6 && l.every(m => c[m.in.team] <= 3); };
     const apply = l => squad.map(p => { const m = l.find(m => m.out.id === p.id); return m ? m.in : p; });
     const val = l => ({ moves: l, gain: horizon(apply(l), from, to, opt.chips) - base, bank: bank - l.reduce((s, m) => s + m.cost, 0) });
@@ -103,14 +104,14 @@
      transfer, so the bank is below zero. For each sale it tries the best replacements overall and the best at each price. `most` is the biggest
      sum one sale can free, for when nothing is enough. */
   function fund(squad, bank, players, from, to, opt = {}) {
-    const lock = new Set(opt.lock || []), have = new Set(squad.map(p => p.id)), base = opt.base ?? horizon(squad, from, to, opt.chips), sell = p => (opt.sell && opt.sell[p.id]) || p.price, out = []; let most = null;
+    const lock = new Set(opt.lock || []), have = new Set(squad.map(p => p.id)), base = opt.base ?? horizon(squad, from, to, opt.chips), sell = p => (opt.sell && opt.sell[p.id]) || p.price, buy = p => (opt.own && opt.own[p.id]) || p.price, out = []; let most = null;
     const S = new Map(), score = p => { if (!S.has(p)) { let v = 0; for (let g = from; g < to; g++) v += p.x[g] * DECAY ** (g - from); S.set(p, v); } return S.get(p); };
     for (const o of squad) {
       if (lock.has(o.id)) continue; const rest = squad.filter(p => p !== o), full = t => rest.filter(p => p.team === t).length >= 3;
-      const L = players.filter(p => p.pos === o.pos && !have.has(p.id) && !"uisn".includes(p.st || "a") && p.price < sell(o) - 1e-6 && !full(p.team)).sort((a, b) => score(b) - score(a)), band = {}; let n = 0;
+      const L = players.filter(p => p.pos === o.pos && !have.has(p.id) && !"uisn".includes(p.st || "a") && buy(p) < sell(o) - 1e-6 && !full(p.team)).sort((a, b) => score(b) - score(a)), band = {}; let n = 0;
       for (const i of L) {
-        const free = sell(o) - i.price, left = bank + free; if (!most || free > most.free) most = { out: o, in: i, free }; if (left < -1e-6) continue;
-        const b = Math.floor(i.price * 2); if (n++ >= 3 && band[b]) continue; band[b] = 1;
+        const free = sell(o) - buy(i), left = bank + free; if (!most || free > most.free) most = { out: o, in: i, free }; if (left < -1e-6) continue;
+        const b = Math.floor(buy(i) * 2); if (n++ >= 3 && band[b]) continue; band[b] = 1;
         const sq = rest.concat(i); if (!check(sq).length) out.push({ moves: [{ out: o, in: i }], free, bank: left, gain: horizon(sq, from, to, opt.chips) - base });
       }
     }
@@ -150,12 +151,33 @@
     return outs.map(o => { const i = ins.findIndex(p => p.pos === o.pos); return { out: o.id, in: ins.splice(i, 1)[0].id }; });
   }
 
+  /* The best 15 for one gameweek, for a Free Hit. money: what the whole squad may cost. own: { id: selling price } for the players already in the team, who cost that instead of today's price.
+     Points are traded against price at many rates to get starting squads, then the best few are improved one or two swaps at a time. seed: another squad worth starting from. Returns ids. */
+  function hit(players, g, money, own = {}, seed = []) {
+    const cost = p => own[p.id] || p.price, P = [...new Set([...pool(players, g, g + 1), ...players.filter(p => own[p.id])])].filter(p => p.st !== "u"), total = s => s.reduce((a, p) => a + cost(p), 0), starts = new Map();
+    for (let d = 1; d <= 5; d++) for (let m = 2; m <= 5; m++) { const f = 10 - d - m; if (d < MIN.DEF || f < MIN.FWD || f > NEED.FWD) continue;
+      const first = { GKP: 1, DEF: d, MID: m, FWD: f };
+      for (let r = 0; r <= 3; r += .1) {
+        const left = { ...NEED }, xi = { ...first }, club = {}, sq = [], opts = P.flatMap(p => [[p.x[g] - r * cost(p), p, 1], [.1 * p.x[g] - r * cost(p), p, 0]]).sort((a, b) => b[0] - a[0]);
+        for (const start of [1, 0]) for (const [, p, s] of opts) if (s === start && (start ? xi[p.pos] : left[p.pos]) && (club[p.team] || 0) < 3 && !sq.includes(p)) { sq.push(p); left[p.pos]--; if (start) xi[p.pos]--; club[p.team] = (club[p.team] || 0) + 1; }
+        if (sq.length === 15 && total(sq) <= money + 1e-6) starts.set(sq.map(p => p.id).sort().join(), sq);
+      } }
+    let best = null; const by = [...starts.values()].map(s => [lineup(s, g).value, s]).sort((a, b) => b[0] - a[0]).slice(0, 10);
+    if (seed.length === 15 && total(seed) <= money + 1e-6) by.push([lineup(seed, g).value, seed]);
+    for (let [v, s] of by) {
+      let bank = money - total(s);
+      for (let k = 0; k < 30; k++) { const m = moves(s, bank, players, g, g + 1, { pool: P, sell: own, own }), t = [m.one[0], m.two[0]].filter(Boolean).sort((a, b) => b.gain - a.gain)[0]; if (!t) break; s = m.apply(t.moves); bank = t.bank; v += t.gain; }
+      if (!best || v > best[0]) best = [v, s];
+    }
+    return best ? best[1].map(p => p.id) : null;
+  }
+
   /* Read whatever FPL's public pages return for a team: the picks page, or our own /api/team reply. */
   function readTeam(j, byId) {
     const picks = j.picks || (j.team && j.team.picks); if (!Array.isArray(picks) || picks.length < 11) throw new Error("That isn't a team's picks page. It should start with {\"active_chip\"");
     const ids = picks.map(p => +p.element), h = j.entry_history || {};
     return { ids: ids.filter(i => byId.has(i)), missing: ids.filter(i => !byId.has(i)).length, bank: j.bank != null ? +j.bank : (h.bank || 0) / 10, ft: j.ft || null, name: j.name || null, event: j.event || h.event || null, chip: j.active_chip || null, chips: j.chips || null, sell: j.sell || null, rank: j.rank || h.overall_rank || null };
   }
-  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, subs, check, horizon, moves, fund, plan, wild, readTeam };
+  const api = { NEED, MIN, ORDER, lineup, canSwap, manual, subs, check, horizon, moves, fund, plan, wild, hit, readTeam };
   if (typeof module !== "undefined") module.exports = api; else root.FPL = api;
 })(typeof self !== "undefined" ? self : this);
