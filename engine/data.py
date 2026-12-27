@@ -9,13 +9,14 @@ are what was known BEFORE that gameweek's deadline. The live-season source saves
 its snapshots after each gameweek, so those columns are taken from the previous
 gameweek's snapshot.
 """
-import json, os, tarfile, urllib.request
+import glob, json, os, tarfile, urllib.request
 import numpy as np, pandas as pd
 
 CACHE = os.environ.get("FPL_CACHE", "/tmp/fpl_cache")
 PAST = ["2022-23", "2023-24", "2024-25", "2025-26"]
 LIVE, LIVE_DIR = "2026-27", "2026-2027"
 PREV, PREV_DIR = "2025-26", "2025-2026"
+OTHER_DIRS = {PREV: PREV_DIR, LIVE: LIVE_DIR}      # seasons with cup and European matches
 STAT_DIRS = {"2024-25": "2024-2025", PREV: PREV_DIR, LIVE: LIVE_DIR}     # seasons with shot, chance and tackle counts
 V = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data"
 CORE = "https://codeload.github.com/olbauday/FPL-Core-Insights/tar.gz/refs/heads/main"
@@ -37,15 +38,15 @@ def download(fresh_live=False):
         for f in ["gws/merged_gw.csv", "teams.csv", "fixtures.csv", "players_raw.csv"]:
             _get(f"{V}/{s}/{f}", f"{CACHE}/{s}/{os.path.basename(f)}")
     tgz = _get(CORE, f"{CACHE}/core.tgz", fresh_live)
-    root = f"{CACHE}/core"; stamp = f"{root}/.done2"
+    root = f"{CACHE}/core"; stamp = f"{root}/.done3"
     if os.path.exists(stamp) and os.path.getmtime(stamp) >= os.path.getmtime(tgz): return f"{root}/data/{LIVE_DIR}"
     with tarfile.open(tgz) as t:
         for m in t:
             parts = m.name.split("/", 1)
             keep = f"data/{LIVE_DIR}/" in m.name or (f"data/{PREV_DIR}/" in m.name and m.name.endswith(("player_gameweek_stats.csv", "playermatchstats.csv", "matches.csv", f"{PREV_DIR}/players.csv"))) \
                 or m.name.endswith(tuple(f"data/2024-2025/{x}/{x}.csv" for x in ("playermatchstats", "matches", "players", "playerstats")))
-            if not m.isfile() or len(parts) < 2 or not keep or not m.name.endswith(".csv"): continue
-            if "By Tournament" in m.name or ".." in m.name: continue
+            if "By Tournament" in m.name: keep = any(f"data/{d}/" in m.name for d in OTHER_DIRS.values()) and "/Premier League/" not in m.name and m.name.endswith(("/matches.csv", "/playermatchstats.csv"))
+            if not m.isfile() or len(parts) < 2 or not keep or not m.name.endswith(".csv") or ".." in m.name: continue
             out = os.path.join(root, parts[1]); os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "wb") as f: f.write(t.extractfile(m).read())
     open(stamp, "w").close()
@@ -168,6 +169,19 @@ def match_stats(root, M):
         out.append(x[["season", "home", "away", "code", "sh", "sot", "box", "chances", "pens", "cbit", "rec"]].rename(columns={"sh": "shots"}))
     return pd.concat(out).merge(M[["season", "home", "away", "match"]].astype({"home": int, "away": int}), on=["season", "home", "away"]).drop(columns=["season", "home", "away"])
 
+def others(root):
+    """Matches outside the league: Champions League, Europa League, Conference League, FA Cup, EFL Cup, the super cups and friendlies.
+    One table of clubs per match, one of minutes per player. Matches without a date are listed too, because the weeks around them can't be trusted."""
+    games, mins = [], []
+    for s, d in OTHER_DIRS.items():
+        r = root.replace(LIVE_DIR, d); code = pd.read_csv(f"{r}/players.csv").set_index("player_id").player_code
+        for f in sorted(glob.glob(f"{glob.escape(r)}/By Tournament/*/*/matches.csv")):
+            m = pd.read_csv(f, low_memory=False); p = f.replace("matches.csv", "playermatchstats.csv"); m["ko"] = pd.to_datetime(m.kickoff_time, utc=True, format="ISO8601", errors="coerce"); m["fin"] = m.finished.astype(str).str.lower().eq("true")
+            games += [m[["match_id", "ko", "fin", "gameweek"]].assign(season=s, comp=f.split("/")[-3], team=m[c]) for c in ("home_team", "away_team")]
+            if os.path.exists(p): x = pd.read_csv(p, low_memory=False); mins.append(pd.DataFrame(dict(match_id=x.match_id, code=x.player_id.map(code), minutes=pd.to_numeric(x.minutes_played, errors="coerce"))))
+    G = pd.concat(games).dropna(subset=["team"]).drop_duplicates(["match_id", "team"]).astype({"team": int}); X = pd.concat(mins); X = X[X.code.notna() & (X.minutes > 0)].drop_duplicates(["match_id", "code"]).astype({"code": int})
+    return dict(games=G.assign(known=G.fin & G.match_id.isin(X.match_id)).reset_index(drop=True), minutes=X.reset_index(drop=True))
+
 def load(fresh_live=False):
     root = download(fresh_live)
     P, M, T = map(list, zip(*[past_season(s) for s in PAST]))
@@ -190,7 +204,7 @@ def load(fresh_live=False):
     for c in STATS: P.loc[known & P[c].isna(), c] = 0.0
     first = (P.season == "2024-25") & (P.pos != "GKP"); P.loc[first, "defensive_contribution"] = P.actions[first]     # FPL only began counting in 2025-26, where this sum matches its own figure
     return dict(players=P.drop(columns=["cbit", "rec"]).sort_values(["t", "kickoff"]).reset_index(drop=True), matches=M.sort_values("kickoff").reset_index(drop=True),
-                teams=T, snaps=snaps, live_players=pl, done=done, root=root, next_gw=max(done) + 1)
+                teams=T, snaps=snaps, live_players=pl, done=done, root=root, other=others(root), next_gw=max(done) + 1)
 
 if __name__ == "__main__":
     D = load(); P, M = D["players"], D["matches"]

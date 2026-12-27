@@ -1,5 +1,5 @@
 """Honest accuracy test: for every gameweek, predict using only what was known before its deadline."""
-import json, multiprocessing as mp
+import json, multiprocessing as mp, os
 import numpy as np, pandas as pd
 import data, points
 from scipy.stats import spearmanr
@@ -34,10 +34,20 @@ def parts(B):
 
 def one(s): return s, points.backtest(P, f, s)
 
+def through(D):
+    """The last gameweek of this season with every match finished."""
+    M = D["matches"]; M = M[M.season == data.LIVE]; return int(max((g for g in D["done"] if M[M.gw == g].finished.all()), default=0))
+
 if __name__ == "__main__":
-    D = data.load(); P, f = points.table(D); res = {}
+    site = "../site/data.json"; J = json.load(open(site)); old = J.get("accuracy") or {}; D = data.load(); last = through(D)
+    if last < 2 or (old.get("through", 0) >= last and os.environ.get("RETEST") != "1"):
+        print(f"Accuracy test: nothing new since gameweek {old.get('through', 0)}."); raise SystemExit
+    P, f = points.table(D); P = P[(P.season != data.LIVE) | (P.gw <= last)]; res = {"through": last}
     with mp.get_context("fork").Pool(2) as pool: runs = dict(pool.map(one, ["2025-26", "2026-27"], chunksize=1))
     for s, B in runs.items():
         B = B.reset_index(drop=True); B.to_pickle(f"/tmp/bt_{s}.pkl"); res[s] = report(B); res[s]["parts"] = parts(B); print(s); print(json.dumps(res[s], indent=1)); x = B[B.gw > 1]
         print("playing: predicted", round(x.p_play.mean(), 3), "actual", round((x.minutes > 0).mean(), 3), "right call", round(((x.p_play > .5) == (x.minutes > 0)).mean(), 3))
-    json.dump(res, open("/tmp/accuracy.json", "w"))
+        n = [a[s]["regular starters"]["n"] if s in a else 0 for a in (res, old)]
+        if n[0] < .9 * n[1]: raise SystemExit(f"Accuracy not saved, the data looks incomplete: {n[0]} regular starters in {s}, {n[1]} last time.")
+    json.dump(res, open("../site/accuracy.json", "w"), separators=(",", ":"))
+    J["accuracy"] = res; json.dump(J, open(site, "w"), ensure_ascii=False, separators=(",", ":"))

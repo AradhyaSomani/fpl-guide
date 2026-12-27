@@ -22,9 +22,11 @@ function pitch(el, l, o) {
 const flat = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[øœæłđıßð]/g, c => ({ ø: "o", œ: "oe", æ: "ae", ł: "l", đ: "d", ı: "i", ß: "ss", ð: "d" }[c]));
 
 /* ---------- best XI ---------- */
+let star = 0;      // the gameweek whose pitch shows the best team with an expensive player who misses the best XI
 function drawXI() {
-  const g = +$("xi-gw").value, gw = D.gws[g], b = D.best[gw], l = FPL.lineup(b.squad.map(i => by.get(i)), g);
+  const g = +$("xi-gw").value, gw = D.gws[g], top = D.best[gw], s = top.star, b = s && star === gw ? s : top, l = FPL.lineup(b.squad.map(i => by.get(i)), g);
   $("xi-title").textContent = `Best XI for gameweek ${gw}`; $("xi-sub").textContent = `${f1(l.pts)} expected points with the captain doubled. The 15 cost £${f1(b.cost)}m, inside the £100m budget.`;
+  const out = s && by.get(s.id); $("xi-star").hidden = !out; if (out) { $("xi-why").innerHTML = b === s ? `This is the best team with ${who(out)}. It scores ${f1(top.xpts - s.xpts)} points less than the best XI.` : `${who(out)} is predicted ${f1(out.x[g])} points but costs £${f1(out.price)}m. With less money left for everyone else, the best team with ${esc(out.name)} scores ${f1(s.xpts)}.`; $("xi-swap").textContent = b === s ? "Back to the best XI" : `Show the team with ${out.name}`; $("xi-swap").onclick = () => { star = b === s ? 0 : gw; drawXI(); }; }
   pitch($("xi-pitch"), l, { val: p => p.x[g], show: f1, fx: p => fix(p.team, g) });
   $("xi-caps").innerHTML = [...D.players].sort((a, b) => b.x[g] - a.x[g]).slice(0, 5).map(p => li(who(p), `${p.team}, ${fix(p.team, g)}, owned by ${p.own}%`, f1(p.x[g] * 2))).join("");
   $("xi-news").innerHTML = D.players.filter(p => p.news && p.st !== "u").sort((a, b) => b.own - a.own).slice(0, 5).map(p => li(who(p), `<span class="flag">${esc(p.news)}</span>`, `<small>${p.own}% own</small>`)).join("");
@@ -59,6 +61,12 @@ function unpack(o) {
 }
 /* The data files are rebuilt every day from other people's sources. If one ever arrives damaged, show a message instead of a broken or unsafe page. */
 const sound = d => Array.isArray(d.gws) && d.gws.length && d.players.length > 200 && d.teams.length === 20 && d.teams.every(t => /^[A-Z]{3}$/.test(t.short)) && (c => d.players.every(p => Number.isInteger(p.id) && c.has(p.team) && FPL.NEED[p.pos] && p.x.length === d.gws.length && [...p.x, p.price, p.own].every(Number.isFinite)) && d.matches.every(m => c.has(m.h) && c.has(m.a)))(new Set(d.teams.map(t => t.short)));
+/* The files are rebuilt once a day, so after a deadline they can still start with the gameweek that has just begun. Drop it: only gameweeks you can still change are worth planning. */
+function ahead(d) {
+  d.detail = d.gw; d.wc = [d.gws[0], d.gws[Math.min(5, d.gws.length - 1)]];       // the gameweeks the per-match details and the wildcard squad were worked out for
+  const k = d.gws.findIndex(g => !(Date.parse(d.deadlines[g]) <= Date.now())); if (k < 1) return d;
+  d.gws = d.gws.slice(k); d.gw = d.gws[0]; for (const p of d.players) p.x = p.x.slice(k); d.matches = d.matches.filter(m => m.gw >= d.gw); return d;
+}
 function keep() {
   if (T.example) return; const r = replay()[0];
   if (!(Date.now() >= Date.parse(D.deadlines[D.gw]))) T.log[D.gw] = { x: r1(r.pts), c: r.l.captain.id, moves: [...r.made, ...r.moves].map(m => [m.out, m.in]), chip: r.chip };      // the plan as it stands; it freezes at the deadline
@@ -295,9 +303,12 @@ function drawPlayers() {
 /* ---------- news ---------- */
 let nk = "";
 function drawNews() {
-  const lab = { "": "All", injury: "Injuries", transfer: "Transfers", news: "Other" };
+  const lab = { "": "All", injury: "Injuries", transfer: "Transfers", training: "Training", news: "Other" };
   $("n-tabs").innerHTML = Object.entries(lab).map(([k, v]) => `<button type="button" class="q" data-k="${k}" aria-pressed="${k === nk}">${v}</button>`).join("");
-  $("n-list").innerHTML = N.items.filter(i => !nk || i.kind === nk).slice(0, 40).map(i => { const ps = (i.players || []).map(x => by.get(x)).filter(Boolean); return `<div class="li"><div><strong><a href="${/^https:\/\//.test(i.url) ? esc(i.url) : "#news"}" rel="noopener">${esc(i.title)}</a></strong><small>${esc(i.source)}, ${new Date(i.date).toLocaleDateString([], { day: "numeric", month: "short" })}${ps.length ? ". Next gameweek: " + ps.map(p => `${who(p)} ${f1(p.x[0])} pts`).join(", ") : ""}</small></div></div>`; }).join("") || "<p>Nothing here yet.</p>";
+  // Training news is listed by player: who missed a session and who is back
+  const T = Object.entries(N.training || {}).map(([id, t]) => ({ ...t, p: by.get(+id) })).filter(t => t.p).sort((a, b) => a.date < b.date ? 1 : -1);
+  if (nk === "training") $("n-list").innerHTML = `<p>From headlines of the last 4 days. If a player has missed training since the last match and FPL shows no flag, the model takes 75% as the chance of being available.</p>` + (T.map(t => li(`${who(t.p)} <small>${t.p.team}</small>`, `<span${t.s === "missed" ? ' class="flag"' : ""}>${t.s === "missed" ? "Missed training" : "Back in training"}</span>. <a href="${/^https:\/\//.test(t.url) ? esc(t.url) : "#news"}" rel="noopener">${esc(t.title)}</a>, ${new Date(t.date).toLocaleDateString([], { day: "numeric", month: "short" })}`, f1(t.p.x[0]))).join("") || "<p>No training news right now.</p>");
+  else $("n-list").innerHTML = N.items.filter(i => !nk || i.kind === nk).slice(0, 40).map(i => { const ps = (i.players || []).map(x => by.get(x)).filter(Boolean); return `<div class="li"><div><strong><a href="${/^https:\/\//.test(i.url) ? esc(i.url) : "#news"}" rel="noopener">${esc(i.title)}</a></strong><small>${esc(i.source)}, ${new Date(i.date).toLocaleDateString([], { day: "numeric", month: "short" })}${ps.length ? ". Next gameweek: " + ps.map(p => `${who(p)} ${f1(p.x[0])} pts`).join(", ") : ""}</small></div></div>`; }).join("") || "<p>Nothing here yet.</p>";
   $("n-err").textContent = N.errors && N.errors.length ? `Not reached in the last update: ${N.errors.map(e => e.split(":")[0]).join(", ")}.` : "";
   $("n-out").innerHTML = D.players.filter(p => p.news && p.own >= .5).sort((a, b) => b.own - a.own).slice(0, 40).map(p => li(`${who(p)} <small>${p.team}</small>`, `<span class="flag">${esc(p.news)}</span>, owned by ${p.own}%`, f1(p.x[0]))).join("");
 }
@@ -310,13 +321,15 @@ function partTable(now, last) {
 function drawModel() {
   const A = D.accuracy; if (!A) return; const a = A["2026-27"], b = A["2025-26"], r = a["regular starters"], t = a["average points of top-15 picks"], rb = b["regular starters"], tb = b["average points of top-15 picks"], NAME = { xpts: "This model", fpl: "FPL's own forecast", form: "Recent form" };
   const bars = (o, ks) => { const m = Math.max(...ks.map(k => o[k])); return `<div class="bars">${ks.map(k => `<span>${NAME[k]}</span><div class="${k === "xpts" ? "me" : ""}" style="width:${o[k] / m * 100}%">${o[k].toFixed(2)}</div>`).join("")}</div>`; }, mae = (x, ks) => Object.fromEntries(ks.map(k => [k, x[k].mae]));
-  $("a-title").textContent = "It picks better players than FPL's own forecast";
-  $("acc").innerHTML = `<p>Every past gameweek was predicted using only what was known before its deadline.</p><h3>Average points scored by its top 15 picks this season</h3>${bars(t, ["xpts", "fpl", "form"])}<h3>Average miss per regular starter this season, in points</h3><p>Lower is better. ${r.n.toLocaleString()} predictions.</p>${bars(mae(r, ["xpts", "fpl", "form"]), ["xpts", "fpl", "form"])}<h3>Last season, average points of its top 15 picks</h3>${bars(tb, ["xpts", "form"])}<p>FPL's old forecasts for last season weren't saved properly, so they can't be compared.</p><p>A single player's score is mostly luck in any one week. Expect misses of about two points either way. The value shows over many picks.</p>${partTable(a.parts, b.parts)}`;
+  $("a-title").textContent = t.xpts > t.fpl ? "It picks better players than FPL's own forecast" : "How accurate is it?";
+  const l = D.learned, learnt = l ? `<p>The model relearns every day from all finished matches, so far up to gameweek ${l.gw}${l.left ? `, with ${l.left} of its matches still to come` : ""}.${A.through ? ` The test below covers gameweeks 2 to ${A.through} and is repeated after each gameweek.` : ""}</p>` : "";
+  $("acc").innerHTML = `${learnt}<p>Every past gameweek was predicted using only what was known before its deadline.</p><h3>Average points scored by its top 15 picks this season</h3>${bars(t, ["xpts", "fpl", "form"])}<h3>Average miss per regular starter this season, in points</h3><p>Lower is better. ${r.n.toLocaleString()} predictions.</p>${bars(mae(r, ["xpts", "fpl", "form"]), ["xpts", "fpl", "form"])}<h3>Last season, average points of its top 15 picks</h3>${bars(tb, ["xpts", "form"])}<p>FPL's old forecasts for last season weren't saved properly, so they can't be compared.</p><p>A single player's score is mostly luck in any one week. Expect misses of about two points either way. The value shows over many picks.</p>${partTable(a.parts, b.parts)}`;
 }
 
 /* ---------- start ---------- */
-const ONLINE = !!(window.FPL_CONFIG || {}).supabaseUrl, VIEWS = ["best-xi", "my-team", "live", "league", "matches", "players", "news", "model"].filter(v => v !== "league" || ONLINE);      // leagues need the shared database
-function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : VIEWS[0]; VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); if (ONLINE) v === "league" ? Friends.open() : Friends.close(); v === "live" ? LivePage.open() : LivePage.close(); LivePage.wake(); }
+const ONLINE = !!(window.FPL_CONFIG || {}).supabaseUrl, VIEWS = ["home", "best-xi", "my-team", "live", "league", "matches", "players", "news", "model"].filter(v => v !== "league" || ONLINE);      // leagues need the shared database
+function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : T.example ? "home" : "my-team";      // people who have loaded a team go straight to it
+  VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); if (ONLINE) v === "league" ? Friends.open() : Friends.close(); v === "live" ? LivePage.open() : LivePage.close(); LivePage.wake(); }
 /* Time left to the next deadline, counted down in the header. */
 function clock() {
   const next = D.gws.find(g => Date.parse(D.deadlines[g]) > Date.now()); if (!next) { $("deadline").textContent = ""; return; } const t = new Date(D.deadlines[next]), m = Math.ceil((t - Date.now()) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
@@ -347,17 +360,19 @@ function boot(state) {
   clock(); setInterval(clock, 30000);
   $("upd").textContent = `Updated ${new Date(D.updated).toLocaleString([], { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.`;
   T = { ...blank(), ...example() }; const saved = unpack(state && state.T) || unpack(Store.local()) || unpack((() => { try { return JSON.parse(localStorage.getItem("fpl-team")); } catch (e) { return null; } })()); if (saved) T = saved;
-  const w = D.wildcard; $("wc-sub").textContent = `The best 15 for gameweeks ${D.gws[0]} to ${D.gws[Math.min(5, D.gws.length - 1)]}, costing £${f1(w.cost)}m.`;
+  const w = D.wildcard; $("wc-sub").textContent = `The best 15 for gameweeks ${D.wc[0]} to ${D.wc[1]}, costing £${f1(w.cost)}m.`;
   $("wc").innerHTML = w.squad.map(i => by.get(i)).sort((a, b) => FPL.ORDER.indexOf(a.pos) - FPL.ORDER.indexOf(b.pos)).map(p => li(who(p), `${p.team}, £${f1(p.price)}m`, f1(near(p, 6)))).join("");
   if (ONLINE) Friends.init({ D, by, esc, shirt, ask: lookup }); else document.querySelector('nav a[href="#league"]').remove();
   LivePage.init({ esc, pitch, shirt, ask: lookup, changed: liveNow, watching: () => !$("v-my-team").hidden && !!SE, team: () => T.example ? null : T.id,
     squad: gw => SEASON && SEASON.of === T.id ? played(gw) : null, club: t => (D.teams.find(x => x.short === t) || { name: t }).name,
     gone: () => { VIEWS.splice(VIEWS.indexOf("live"), 1); $("nav-live").remove(); $("v-live").hidden = true; route(); } });      // copies of the site that can't reach FPL have no Live page
+  if (!ONLINE) $("hm-league").remove(); Home.draw({ D, by, esc, f1, who, fix, pitch, shirt });
+  $("hm-f").onsubmit = e => { e.preventDefault(); $("tid").value = $("hm-id").value; location.hash = "my-team"; $("load").requestSubmit(); }; $("hm-how").onclick = () => $("idopen").click(); $("hm-go").onclick = () => { scrollTo(0, 0); $("hm-id").focus({ preventScroll: true }); };
   drawXI(); drawTeam(); drawSeason(); drawMatches(); drawPlayers(); drawNews(); drawModel(); route();
   $("xi-gw").onchange = drawXI; $("m-gw").onchange = $("tk").onchange = drawMatches; for (const i of ["q", "f-pos", "f-team", "f-max", "f-sort"]) $(i).addEventListener("input", () => { shown = 40; drawPlayers(); }); $("more").onclick = () => { shown += 60; drawPlayers(); };
   $("n-tabs").onclick = e => { const b = e.target.closest("button"); if (b) { nk = b.dataset.k; drawNews(); } };
   $("load").onsubmit = e => { e.preventDefault(); const v = $("tid").value.trim(), m = v.match(/\/entry\/(\d+)/) || v.match(/^[^\d/]*(\d+)$/); if (m) { $("tid").value = m[1]; load(m[1]); } else say(`${v ? "That doesn't look like a team ID." : "Enter your team ID first."} Tap "How to find your FPL team ID" to see where it is.`); };
-  $("idopen").onclick = () => $("idbox").showModal(); $("id-x").onclick = $("id-ok").onclick = () => { $("idbox").close(); $("tid").focus(); }; $("idbox").onclick = e => { if (e.target === $("idbox")) $("idbox").close(); };
+  $("idopen").onclick = () => $("idbox").showModal(); $("id-x").onclick = $("id-ok").onclick = () => { $("idbox").close(); $($("v-home").hidden ? "tid" : "hm-id").focus(); }; $("idbox").onclick = e => { if (e.target === $("idbox")) $("idbox").close(); };
   $("paste-go").onclick = () => { try { applyTeam(FPL.readTeam(JSON.parse($("paste-in").value), by)); applySeason(null); $("paste-in").value = ""; } catch (x) { say(x instanceof SyntaxError ? "That doesn't look like the whole page. Select all of it, copy, and paste again." : x.message); } };
   $("bank").onchange = () => { const v = parseFloat($("bank").value); if (v >= 0) edit(() => { const m = made().pop(); if (m) m.cost = r1(m.cost + replay()[0].cash - v); else T.bank = v; }); else drawTeam(); }; $("ft").onchange = () => edit(() => T.ft = +$("ft").value);
   $("chip").onchange = () => edit(() => { const v = $("chip").value; for (const g in T.chips) if (T.chips[g] === v && half(D.gws[g]) === half(D.gws[T.g])) delete T.chips[g]; if (v) T.chips[T.g] = v; else delete T.chips[T.g]; });
@@ -409,6 +424,6 @@ function boot(state) {
   self.claude?.hot?.snapshot?.(() => ({ T: T.example ? null : pack() }));
 }
 const get = f => fetch(f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-const start = s => Promise.all([get("data.json"), get("news.json").catch(() => ({ items: [], errors: [] })), get("team.json").catch(() => null), get("results.json").catch(() => null)]).then(([d, n, m, res]) => { if (!sound(d)) throw new Error("damaged data file"); D = d; N = n; MINE = m; R = res; boot(s); }).catch(e => { console.error(e); $("xi-sub").textContent = "The predictions didn't load. Refresh the page to try again."; });
+const start = s => Promise.all([get("data.json"), get("news.json").catch(() => ({ items: [], errors: [] })), get("team.json").catch(() => null), get("results.json").catch(() => null)]).then(([d, n, m, res]) => { if (!sound(d)) throw new Error("damaged data file"); D = ahead(d); N = n; MINE = m; R = res; boot(s); }).catch(e => { console.error(e); $("xi-sub").textContent = "The predictions didn't load. Refresh the page to try again."; });
 self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data);
 }

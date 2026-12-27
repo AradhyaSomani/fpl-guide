@@ -22,6 +22,8 @@ MORE = ["shots","sot","box","pens","npxg","chances"]
 SHOTS = [f"{c}_{k}" for c in ("shots","sot","box","pens","npxg") for k in ("e3","e12","p90")] + ["pen", "np_fx"]
 CREATE = [f"{c}_{k}" for c in ("chances","box") for k in ("e3","e12","p90")] + ["corner", "xa_fx", "ch_fx"]
 SQUAD = ["out_pos","out_team","depth_av","rival","av_l1","av_l3","peak"]      # who else is out, and whether this player is just back
+CUPS = ["cup_n", "cup_min", "cup_sh"]      # cup and European matches since the last league match: how many, and this player's minutes in them
+ALL = ["all_e3", "all_l1"]; LOAD = CUPS + ALL + ["load7", "load14", "next_gap", "next_cup", "prev_gap", "prev_cup"]      # minutes in all competitions, and the days to the club's matches either side
 KEEPER = ["xga","xgf","home","saves_p90","op_sot","tm_sot_a","tm_saves","op_saves_a"]
 
 def add_targets(P):
@@ -70,6 +72,39 @@ def history(P):
     own = [c for c in X.columns if c not in SQUAD and not any(c.startswith(m + "_") for m in MORE)]
     return pd.concat([P, X], axis=1), own
 
+def other_minutes(P, O):
+    """Cup and European minutes as they stood at each gameweek's deadline, and pre-season minutes for gameweek 1.
+    They help to say who plays and for how long. Goals and xG in those matches were tested and don't help."""
+    G = O["games"]; S = P[P.season.isin(G.season.unique())]; tz = P.kickoff.dtype; end = pd.Timedelta("2h")
+    S = S[["season", "gw", "code", "t", "team", "kickoff", "minutes"]].assign(team=S.team.astype(int), dl=S.groupby("t").kickoff.transform("min") - pd.Timedelta("90min"))
+    weeks = S.drop_duplicates(["season", "team", "t"])[["season", "team", "t", "dl"]].sort_values("dl"); squad = S.drop_duplicates(["code", "t"])[["season", "gw", "code", "t", "team", "dl"]].sort_values("dl")
+    # every match with minutes for the whole squad: 0 for those who stayed on the bench or at home
+    g = G[G.known & G.ko.notna()][["season", "match_id", "team", "ko", "comp"]].astype({"ko": tz}).sort_values("ko"); g = pd.merge_asof(g, weeks.rename(columns={"dl": "ko"}), on="ko", by=["season", "team"], direction="nearest")
+    c = g.merge(squad[["season", "team", "t", "code"]], on=["season", "team", "t"]).merge(O["minutes"], on=["match_id", "code"], how="left").fillna({"minutes": 0}); league = S[["code", "kickoff", "minutes"]].rename(columns={"kickoff": "ko"}).assign(cup=0)
+    def log(c):
+        L = pd.concat([league, c[["code", "ko", "minutes"]].assign(cup=1)]).dropna(subset=["minutes"]).sort_values(["code", "ko"]); by = L.groupby("code")
+        return L.assign(end=(L.ko + end).astype(tz), all_e3=by.minutes.transform(lambda x: x.ewm(halflife=3).mean()), all_l1=L.minutes, cm=L.minutes.where(L.cup == 1, 0).groupby(L.code).cumsum(), am=by.minutes.cumsum(), cn=by.cup.cumsum())[["code", "end", "all_e3", "all_l1", "cm", "am", "cn"]].sort_values("end")
+    asof = lambda when, L: pd.merge_asof(squad[["code", "t"]].assign(end=when.astype(tz)).sort_values("end"), L, on="end", by="code").set_index(["code", "t"])
+    real = log(c[c.comp != "Friendlies"]); X = asof(squad.dl, real); last = S[["season", "team", "kickoff"]].drop_duplicates().assign(end=lambda d: (d.kickoff + end).astype(tz)).sort_values("end")[["season", "team", "end"]]; last["prev"] = last.end
+    z = pd.merge_asof(squad, last, left_on="dl", right_on="end", by=["season", "team"]).prev.to_numpy(); early = (squad.dl - pd.Timedelta("21D")).reset_index(drop=True); z = pd.Series(z).astype(tz); z = asof(z.where(z > early, early).set_axis(squad.index), real).reindex(X.index)
+    X["cup_n"], X["cup_min"] = X.cn - z.cn.fillna(0), X.cm - z.cm.fillna(0); X["cup_sh"] = X.cup_min / (90 * X.cup_n.where(X.cup_n > 0))
+    for d in (7, 14): X[f"load{d}"] = X.am.fillna(0) - asof(squad.dl - pd.Timedelta(days=d), real).am.reindex(X.index).fillna(0)
+    X = X[["all_e3", "all_l1", "load7", "load14"] + CUPS]; w = squad.set_index(["code", "t"]).reindex(X.index); first = (w.gw == 1).to_numpy()
+    X.loc[first, ["all_e3", "all_l1"]] = asof(squad.dl, log(c)).reindex(X.index).loc[first, ["all_e3", "all_l1"]]; return X[(w.gw < w.season.map(undated(G))).to_numpy()]
+
+def undated(G):
+    """The first gameweek of each season that can't be trusted, because a finished match around it has no date. 99 if there is none."""
+    return {s: min(d.gameweek[d.fin & d.ko.isna()].min() - 1, 99) if (d.fin & d.ko.isna()).any() else 99 for s, d in G.groupby("season")}
+
+def gaps(P, M, O):
+    """Days from the club's previous match and to its next one, in any competition, and whether those are cup matches."""
+    G = O["games"]; G = G[G.comp != "Friendlies"]; M = M[M.season.isin(G.season.unique())]; tz = P.kickoff.dtype; cols = ["next_gap", "next_cup", "prev_gap", "prev_cup"]
+    lg = pd.concat([M[["season", "gw", "match", "kickoff", k]].rename(columns={k: "team"}) for k in ("home", "away")]).dropna(subset=["kickoff"]).astype({"team": int, "kickoff": tz}).sort_values("kickoff").reset_index(drop=True)
+    A = pd.concat([lg[["team", "kickoff"]].assign(cup=0.0), G[G.ko.notna()][["team", "ko"]].rename(columns={"ko": "kickoff"}).assign(cup=1.0)]).astype({"kickoff": tz}).sort_values("kickoff"); A["at"] = A.kickoff
+    for k, way in (("next", "forward"), ("prev", "backward")):
+        x = pd.merge_asof(lg[["team", "kickoff"]], A, on="kickoff", by="team", direction=way, allow_exact_matches=False); lg[f"{k}_gap"] = ((x["at"] - x.kickoff).abs().dt.total_seconds() / 86400).clip(upper=14); lg[f"{k}_cup"] = x.cup
+    lg.loc[lg.gw >= lg.season.map(undated(G)), cols] = np.nan; return P.merge(lg[["match", "team"] + cols].astype({"team": P.team.dtype}), on=["match", "team"], how="left")
+
 def tables(P):
     """How often each position has been earning defensive points lately, and what each side's matches have been like for shots on target and saves."""
     d = P[(P.minutes > 0) & P.dc_hit.notna() & (P.pos != "GKP")].groupby(["pos", "t"]).dc_hit.agg(["sum", "size"]).sort_index()
@@ -111,13 +146,15 @@ def booster(obj, n, **k): return dict(objective=obj, n_estimators=n, learning_ra
 
 class PointsModel:
     def __init__(self, feats): self.f = feats + FX
-    def fit(self, D):
+    def fit(self, D, first=False):
+        """first: also learn who plays in gameweek 1, where minutes in all matches, pre-season included, say more than last season's league minutes."""
         D = D[D.minutes.notna() & D.xgf.notna()]; Y = D[D.minutes > 0]; f = self.f; m = self.m = {}
         w = lambda d: .75 ** ((d.t.max() // 100) - d.t // 100)
         A = D[~(D.avail < 1) & (D.t >= 100)]      # flagged players are handled by the flag itself, so they don't teach the model about team selection
-        m["play"] = lgb.LGBMClassifier(**booster("binary", 350)).fit(A[f + SQUAD], A.minutes > 0, sample_weight=w(A))
-        m["p60"] = lgb.LGBMClassifier(**booster("binary", 350)).fit(A[f + SQUAD], A.minutes >= 60, sample_weight=w(A))
-        m["mins"] = lgb.LGBMRegressor(**booster("l2", 300)).fit(Y[f], Y.minutes, sample_weight=w(Y))
+        m["play"] = lgb.LGBMClassifier(**booster("binary", 350)).fit(A[f + SQUAD + CUPS], A.minutes > 0, sample_weight=w(A))
+        m["p60"] = lgb.LGBMClassifier(**booster("binary", 350)).fit(A[f + SQUAD + CUPS], A.minutes >= 60, sample_weight=w(A))
+        for k, y in (("play1", A.minutes > 0), ("p601", A.minutes >= 60)) if first else (): m[k] = lgb.LGBMClassifier(**booster("binary", 350)).fit(A[f + SQUAD + CUPS + ALL], y, sample_weight=w(A))
+        m["mins"] = lgb.LGBMRegressor(**booster("l2", 300)).fit(Y[f + LOAD], Y.minutes, sample_weight=w(Y))
         X = Y[Y.expected_goals.notna()]; O = X[X.pos != "GKP"]
         m["xg"] = lgb.LGBMRegressor(**booster("tweedie", 300, leaves=10, tweedie_variance_power=1.3)).fit(O[f + ["xg_fx"] + SHOTS], O.expected_goals, sample_weight=w(O))
         m["xa"] = lgb.LGBMRegressor(**booster("tweedie", 300, leaves=10, tweedie_variance_power=1.3)).fit(O[f + ["xa_fx"]], O.expected_assists, sample_weight=w(O))
@@ -136,8 +173,10 @@ class PointsModel:
     def predict(self, D):
         f, m = self.f, self.m; R = D[["season","gw","t","match","code","name","pos","team","opp","home","value","own","xgf","xga"]].copy(); gk = (D.pos == "GKP").to_numpy()
         av = D.avail.fillna(1).to_numpy()
-        play = m["play"].predict_proba(D[f + SQUAD])[:, 1]; p60 = np.minimum(m["p60"].predict_proba(D[f + SQUAD])[:, 1], play)
-        R["p_play"], R["p60"] = play * av, p60 * av; R["xmins"] = R.p_play * m["mins"].predict(D[f]).clip(1, 90); q = (R.p60 / R.p_play.clip(1e-6)).to_numpy()
+        play, p60 = (m[k].predict_proba(D[f + SQUAD + CUPS])[:, 1] for k in ("play", "p60")); one = (D.gw == 1).to_numpy()
+        if one.any() and "play1" in m: play[one], p60[one] = (m[k].predict_proba(D.loc[one, f + SQUAD + CUPS + ALL])[:, 1] for k in ("play1", "p601"))
+        p60 = np.minimum(p60, play)
+        R["p_play"], R["p60"] = play * av, p60 * av; R["xmins"] = R.p_play * m["mins"].predict(D[f + LOAD]).clip(1, 90); q = (R.p60 / R.p_play.clip(1e-6)).to_numpy()
         z = lambda a: np.where(gk, 0, a)
         xg = z(m["xg"].predict(D[f + ["xg_fx"] + SHOTS])); raw = pd.Series(xg * play * av, index=D.index)
         # a side's players should add up to what the goals model expects of the side (3% are own goals)
@@ -154,12 +193,13 @@ class PointsModel:
         return R
 
 def table(D):
-    P = add_team(add_targets(D["players"]), D["matches"]); P, f = history(P); return finish(add_tables(P, tables(P))), f
+    P = add_team(add_targets(D["players"]), D["matches"]); P, f = history(P)
+    P = gaps(P.join(other_minutes(P, D["other"]), on=["code", "t"]), D["matches"], D["other"]); return finish(add_tables(P, tables(P))), f
 
 def backtest(P, f, season, every=5):
     S = P[P.season == season]; out = []; gws = sorted(S.gw.unique())
     for i, gw in enumerate(gws):
-        if i % every == 0: mod = PointsModel(f).fit(P[P.t < S[S.gw == gw].t.iloc[0]])
+        if i % every == 0: mod = PointsModel(f).fit(P[P.t < S[S.gw == gw].t.iloc[0]], first=gw == 1)
         T = S[S.gw == gw]; r = mod.predict(T)
         for c in ["total_points","minutes","fpl_xp","minutes_e3","min_l1","pts_x_e3","expected_goals","expected_assists","dc_hit","clean_sheets","bonus","avail","goals_scored","assists","expected_goals_p90","expected_assists_p90","chances_p90","saves_p90","bonus_p90","minutes_e12","dc_hit_base"]: r[c] = T[c]
         r["y_saves"], r["y_chances"], r["y_conceded"] = T.saves, T.chances, T.goals_conceded

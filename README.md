@@ -8,7 +8,7 @@ Predicted points for every Fantasy Premier League player, the best XI for each g
 
 ## What you can do
 
-- **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad.
+- **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad. When a star costs too much to make it, you can see the best team with them in it.
 - **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. See the best 11 of your 15 and the subs that gain points. Save the transfers you've made on FPL so your squad matches, and reverse them if you change your mind. **Transfers available** lists everyone you can afford, with the points each one would add. Past gameweeks show the points, captains, chips and transfers you made.
 - **Live:** scores, your points and your rank while matches are on, updated every 30 seconds with bonus as it stands and automatic subs. A feed shows each goal, assist, card and bonus change, and what it does for you against teams around your rank. You also get the points you need for a green arrow, the players helping and hurting you, every player's points in each match, and live mini-league tables where you can open any rival's team. My team shows the live points too.
 - **Friends league:** create a league, share the link, and predict scores and goalscorers for points. No money is involved.
@@ -20,12 +20,12 @@ Predicted points for every Fantasy Premier League player, the best XI for each g
 
 ## How accurate is it?
 
-Every past gameweek was predicted using only what was known before its deadline.
+Every past gameweek was predicted using only what was known before its deadline. The table covers gameweeks 2 to 16 of 2026-27. The test repeats by itself after each finished gameweek, and the site's Accuracy tab always has the newest numbers.
 
 | | This model | FPL's own forecast | Recent form |
 |---|---|---|---|
 | Average points of its top 15 picks, 2026-27 so far | **5.01** | 4.27 | 4.18 |
-| Average points of its top 15 picks, 2025-26 | **5.02** | not available | 4.03 |
+| Average points of its top 15 picks, 2025-26 | **5.04** | not available | 4.03 |
 | Average miss per regular starter, 2026-27 so far | **2.34** | 2.62 | 2.54 |
 | Average miss per regular starter, 2025-26 | **2.32** | not available | 2.51 |
 
@@ -35,11 +35,15 @@ Two things to keep in mind. A single player's score in one week is mostly luck, 
 
 ## How the model works
 
+The model is trained again from scratch every day on all matches played so far, so each gameweek's results count towards the next one's predictions.
+
 1. **Team goals.** A Poisson regression rates each side's attack and defence, with home advantage. Recent matches count more, and it learns from a mix of xG and actual goals.
 2. **Player parts.** Separate models predict minutes, goals, assists, chances created, saves, bonus, cards and defensive points for each player. Most use LightGBM. Clean sheets and goals conceded come from the team goals model.
 3. **Points, two ways.** One prediction adds those parts up using FPL's scoring rules. A second model predicts points directly. The final number is the average of the two.
-4. **Availability.** FPL's injury and suspension flags, including expected return dates, lower the prediction for players who may miss out.
+4. **Availability.** FPL's injury and suspension flags, including expected return dates, lower the prediction for players who may miss out. If a headline says a player missed training since the club's last match and FPL shows no flag, the model takes 75% as the chance of being available. That is a fixed rule, because no archive says who trained in past seasons.
 5. **Best squads.** An integer programme picks the 15 players, XI and captain with the most predicted points within the budget and FPL's squad rules.
+
+Minutes in the Champions League, Europa League, Conference League, FA Cup and EFL Cup help to predict who starts and for how long. Pre-season minutes do the same for gameweek 1. Goals and xG in those matches, and tiredness after a midweek match, were tested too. They didn't make the predictions better in both seasons, so they are left out.
 
 ## How the live rank works
 
@@ -69,7 +73,7 @@ pip install -r requirements.txt
 bash refresh.sh
 ```
 
-If you change the model, run `RETEST=1 bash refresh.sh` to repeat the accuracy test above. Keep a change only if it helps in both seasons.
+The accuracy test above also runs here when a gameweek has finished since the last one, which adds about 5 minutes. If you change the model, run `RETEST=1 bash refresh.sh` to repeat it straight away. Keep a change only if it helps in both seasons.
 
 ## How it's built
 
