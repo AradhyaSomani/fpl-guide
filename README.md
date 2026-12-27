@@ -10,6 +10,7 @@ Predicted points for every Fantasy Premier League player, the best XI for each g
 
 - **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad.
 - **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. See the best 11 of your 15 and the subs that gain points. Save the transfers you've made on FPL so your squad matches, and reverse them if you change your mind. **Transfers available** lists everyone you can afford, with the points each one would add. Past gameweeks show the points, captains, chips and transfers you made.
+- **Live:** follow your points while matches are on, with bonus as it stands, automatic subs, an estimated live rank and live mini-league tables.
 - **Friends league:** create a league, share the link, and predict scores and goalscorers for points. No money is involved.
 - **Matches:** expected goals and win, draw and loss chances for every fixture.
 - **Players:** search and sort everyone by predicted points, xG, xA, clean sheets, defensive points and more. Tap any player, anywhere on the site, for their season stats, the next eight fixtures and the model's prediction for each.
@@ -39,6 +40,10 @@ Two things to keep in mind. A single player's score in one week is mostly luck, 
 3. **Points, two ways.** One prediction adds those parts up using FPL's scoring rules. A second model predicts points directly. The final number is the average of the two.
 4. **Availability.** FPL's injury and suspension flags, including expected return dates, lower the prediction for players who may miss out.
 5. **Best squads.** An integer programme picks the 15 players, XI and captain with the most predicted points within the budget and FPL's squad rules.
+
+## How the live rank works
+
+FPL doesn't publish live ranks, so the site estimates one. It scores 320 real teams from the top to the bottom of the overall table with the points, bonus and automatic subs as they stand, then works out how many teams are ahead of you. Compared with FPL's own rank for 80 other teams, the typical miss was 1 to 6%, and larger inside the top few hundred.
 
 ## Run it on your computer
 
@@ -70,7 +75,7 @@ If you change the model, run `RETEST=1 bash refresh.sh` to repeat the accuracy t
 |---|---|
 | `engine/` | Python: downloads the data, trains the models, picks the best squads and collects the news |
 | `site/` | The website, in plain HTML, CSS and JavaScript with no framework |
-| `site/api/` | Small Vercel functions that look up teams, past gameweeks and match results from FPL |
+| `site/api/` | Small Vercel functions that look up teams, past gameweeks, match results and live points from FPL |
 | `schema.sql` | Supabase database for accounts, saved plans and friends leagues |
 | `refresh.sh` | Runs the whole update |
 | `.github/workflows/daily.yml` | Runs `refresh.sh` every day on GitHub Actions and commits the new data |

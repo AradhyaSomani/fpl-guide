@@ -15,7 +15,7 @@ const near = (p, n) => sum(p.x.slice(0, n), v => v), li = (a, b, n) => `<div cla
 const who = p => `<button type="button" class="nm" data-player="${p.id}">${esc(p.name)}</button>`;
 const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : by.has(p.id) ? `button type="button" data-player="${p.id}"` : "div"} class="pl ${o.cls || ""}">${o.cap ? '<i class="c" title="Captain">C</i>' : o.vice ? '<i class="v" title="Vice-captain">V</i>' : ""}${o.warn ? `<i class="w" title="${esc(o.warn)}">!</i>` : ""}${shirt(p.team)}<b>${esc(p.name)}</b><span class="x">${o.text}</span><small>${esc(o.fx)}</small></${o.btn || by.has(p.id) ? "button" : "div"}>`;
 function pitch(el, l, o) {
-  const c = p => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, warn: p.st && p.st !== "a" ? p.news : "", text: o.show(o.val(p) * m), fx: o.fx(p), cls: [o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
+  const c = p => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, warn: p.st && p.st !== "a" ? p.news : "", text: o.text ? o.text(p) : o.show(o.val(p) * m), fx: o.fx(p), cls: [o.extra ? o.extra(p) : "", o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
   el.innerHTML = FPL.ORDER.map(k => `<div class="line">${l.xi.filter(p => p.pos === k).map(c).join("")}</div>`).join("") + `<div class="line benchl">${l.bench.map(c).join("")}</div>`;
 }
 
@@ -33,7 +33,7 @@ function drawXI() {
 
 /* ---------- my team and planner ---------- */
 const blank = () => ({ id: null, ids: [], bank: 0, ft: 1, moves: [], chips: {}, lines: {}, sell: {}, used: [], log: {}, g: 0, name: null, event: null, example: true });
-let T = blank(), past = [], sel = null, back = null, SE = null, R = null, query = "", sugg = [];
+let liveKey = "", T = blank(), past = [], sel = null, back = null, SE = null, R = null, query = "", sugg = [];
 const APICHIP = { wildcard: "wc", freehit: "fh", bboost: "bb", "3xc": "tc" }, half = gw => gw <= 19 ? 1 : 2;      // one set of chips up to GW19, another from GW20
 const say = t => $("team-msg").textContent = t, r1 = v => Math.round(v * 10) / 10;
 
@@ -114,7 +114,8 @@ function drawTeam() {
   const Q = replay(), r = Q[T.g], gw = D.gws[T.g];
   $("bank").value = f1(Q[0].cash); $("ft").value = T.ft; $("chip").value = r.chip;
   for (const o of $("chip").options) if (o.value) { const u = T.used.find(u => u.c === o.value && half(u.gw) === half(gw)); o.disabled = !!u; o.textContent = CHIP[o.value] + (u ? ` (used GW${u.gw})` : ""); }
-  const old = SE && R ? SE.weeks.map(w => { const c = w.picks.find(p => p[2] === 1)[0]; return `<button type="button" class="was" data-p="${w.gw}" aria-pressed="${back === w.gw}"><small>GW${w.gw}, final</small><b>${w.pts}</b><small>${esc(Season.CHIP[w.chip] || "C " + (R.players[c] ? R.players[c].n : ""))}</small></button>`; }).join("") : "";
+  const now = LivePage.now(), open = now ? !now.final && now.gw : R && R.open;      // the gameweek still being played, if there is one
+  const old = SE && R ? SE.weeks.map(w => { const c = w.picks.find(p => p[2] === 1)[0]; return `<button type="button" class="was" data-p="${w.gw}" aria-pressed="${back === w.gw}"><small>GW${w.gw}, ${w.gw === open ? "so far" : "final"}</small><b>${w.pts}</b><small>${esc(Season.CHIP[w.chip] || "C " + (R.players[c] ? R.players[c].n : ""))}</small></button>`; }).join("") : "";
   $("weeks").innerHTML = old + Q.map(w => `<button type="button" data-g="${w.g}" aria-pressed="${back === null && w.g === T.g}"><small>GW${D.gws[w.g]}${w.g ? "" : ", next"}</small><b>${f1(w.pts)}</b><small>${w.chip ? CHIP[w.chip] : w.n ? `${w.n} transfer${w.n > 1 ? "s" : ""}${w.hit ? `, −${w.hit}` : ""}` : "No transfers"}</small></button>`).join("");
   $("planning").hidden = $("chipbox").hidden = $("eleven").hidden = $("market").hidden = back !== null; $("swap").hidden = true;
   if (back !== null) return drawPast();
@@ -171,7 +172,7 @@ function openCard(id) {
     extra = `<details><summary>Bring into ${T.example ? "the example squad" : "your team"} for gameweek ${D.gws[T.g]}</summary>${o.all.sort((a, b) => b.ok - a.ok || b.gain - a.gain).map(m => { const hit = costs(r, [m]); return `<div class="li"><div><strong>For ${who(m.out)}</strong><small>${m.ok ? `Leaves £${f1(m.bank)}m${hit ? `, costs a ${hit}-point hit` : ""}` : `<span class="flag">${m.club ? `You already have 3 from ${p.team}` : `£${f1(-m.bank)}m over budget`}</span>`}</small></div><div class="n">${m.gain > 0 ? "+" : ""}${f1(m.gain)}</div><button type="button" class="q" data-buy="${m.out.id},${p.id}" ${m.ok ? "" : "disabled"}>Buy</button></div>`; }).join("")}<p class="note">Points gained over ${o.left} gameweek${o.left > 1 ? "s" : ""}, before any hit.</p></details>`;
   }
   const club = D.teams.find(t => t.short === p.team).name; $("pb-shirt").innerHTML = shirt(p.team); $("pb-name").textContent = p.name; $("pb-sub").textContent = `${p.full}, ${club}, ${POSN[p.pos].toLowerCase()}`;
-  $("pb").innerHTML = Player.html(p, { D, R, esc, f1, club, extra, fix: (t, g) => teamFix[t + g] || [] }); if (!$("pbox").open) $("pbox").showModal(); $("pbox").scrollTop = 0;
+  $("pb").innerHTML = Player.html(p, { D, R, esc, f1, club, extra: extra + LivePage.card(p.id), fix: (t, g) => teamFix[t + g] || [] }); if (!$("pbox").open) $("pbox").showModal(); $("pbox").scrollTop = 0;
 }
 /* This gameweek's transfers: save the ones made on FPL so the squad matches, or reverse them. */
 let madeMsg = "";
@@ -186,7 +187,8 @@ function drawPast() {
   const w = SE.weeks.find(w => w.gw === back), P = i => { const p = R.players[i] || { n: "Unknown", t: "", p: "MID", x: [] }; return { id: i, name: p.n, team: p.t, pos: p.p, pts: p.x[back - 1] ?? 0 }; };
   const all = w.picks.map(p => ({ ...P(p[0]), m: p[1], cv: p[2] })), l = { xi: all.slice(0, 11), bench: all.slice(11), captain: all.find(p => p.m >= 2) || all.find(p => p.cv === 1), vice: all.find(p => p.cv === 2) }, z = Season.study(SE, R).weeks.find(x => x.gw === back), plan = T.log[back];
   $("tm-title").textContent = `${T.name || "Your squad"}, gameweek ${back}`;
-  $("tm-sub").textContent = `${w.pts} points, the average was ${z.avg}. Overall rank ${w.rank.toLocaleString()}.${w.chip ? ` ${Season.CHIP[w.chip]} played.` : ""}`;
+  const now = LivePage.now(), open = now ? !now.final && now.gw === back : R.open === back;
+  $("tm-sub").textContent = `${w.pts} points${open ? " so far, with matches still being played or checked. The average is" : ", the average was"} ${z.avg}. Overall rank ${w.rank.toLocaleString()}.${w.chip ? ` ${Season.CHIP[w.chip]} played.` : ""}`;
   $("tm-help").textContent = [z.mv.length ? "In: " + z.mv.map(m => `${P(m.in).name} for ${P(m.out).name}`).join(", ") + (w.hit ? ` (−${w.hit})` : "") : w.chip === "freehit" ? "Free Hit squad for one week" : "No transfers", w.subs.length ? "auto-subs: " + w.subs.map(s => `${P(s[0]).name} for ${P(s[1]).name}`).join(", ") : "", `${w.bench} points on the bench`, plan ? `your plan here predicted ${f1(plan.x)}` : ""].filter(Boolean).join(". ") + ".";
   $("best").hidden = true;
   pitch($("tm-pitch"), l, { val: p => p.pts, show: v => v, mult: p => Math.max(1, p.m), fx: p => (R.fx[p.team] || [])[back - 1] || "", fresh: new Set(z.mv.map(m => m.in)) });
@@ -282,8 +284,8 @@ function drawModel() {
 }
 
 /* ---------- start ---------- */
-const ONLINE = !!(window.FPL_CONFIG || {}).supabaseUrl, VIEWS = ["best-xi", "my-team", "league", "matches", "players", "news", "model"].filter(v => v !== "league" || ONLINE);      // leagues need the shared database
-function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : VIEWS[0]; VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); if (ONLINE) v === "league" ? Friends.open() : Friends.close(); }
+const ONLINE = !!(window.FPL_CONFIG || {}).supabaseUrl, VIEWS = ["best-xi", "my-team", "live", "league", "matches", "players", "news", "model"].filter(v => v !== "league" || ONLINE);      // leagues need the shared database
+function route() { const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : VIEWS[0]; VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); if (ONLINE) v === "league" ? Friends.open() : Friends.close(); v === "live" ? LivePage.open() : LivePage.close(); }
 /* Time left to the next deadline, counted down in the header. */
 function clock() {
   const next = D.gws.find(g => Date.parse(D.deadlines[g]) > Date.now()); if (!next) { $("deadline").textContent = ""; return; } const t = new Date(D.deadlines[next]), m = Math.ceil((t - Date.now()) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
@@ -317,6 +319,8 @@ function boot(state) {
   const w = D.wildcard; $("wc-sub").textContent = `The best 15 for gameweeks ${D.gws[0]} to ${D.gws[Math.min(5, D.gws.length - 1)]}, costing £${f1(w.cost)}m.`;
   $("wc").innerHTML = w.squad.map(i => by.get(i)).sort((a, b) => FPL.ORDER.indexOf(a.pos) - FPL.ORDER.indexOf(b.pos)).map(p => li(who(p), `${p.team}, £${f1(p.price)}m`, f1(near(p, 6)))).join("");
   if (ONLINE) Friends.init({ D, by, esc, shirt }); else document.querySelector('nav a[href="#league"]').remove();
+  LivePage.init({ esc, pitch, team: () => T.example ? null : T.id, club: t => (D.teams.find(x => x.short === t) || { name: t }).name,
+    changed: () => { const s = LivePage.now(), k = `${s.gw},${s.final}`; $("nav-live").classList.toggle("on", s.on); if (k !== liveKey) { liveKey = k; drawTeam(); } }, gone: () => { VIEWS.splice(VIEWS.indexOf("live"), 1); $("nav-live").remove(); $("v-live").hidden = true; route(); } });      // copies of the site that can't reach FPL have no Live page
   drawXI(); drawTeam(); drawSeason(); drawMatches(); drawPlayers(); drawNews(); drawModel(); route();
   $("xi-gw").onchange = drawXI; $("m-gw").onchange = $("tk").onchange = drawMatches; for (const i of ["q", "f-pos", "f-team", "f-max", "f-sort"]) $(i).addEventListener("input", () => { shown = 40; drawPlayers(); }); $("more").onclick = () => { shown += 60; drawPlayers(); };
   $("n-tabs").onclick = e => { const b = e.target.closest("button"); if (b) { nk = b.dataset.k; drawNews(); } };

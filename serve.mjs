@@ -5,7 +5,7 @@ const HEADERS = JSON.parse(await readFile(path.join(root, "vercel.json"))).heade
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain", ".png": "image/png", ".woff2": "font/woff2" };
 const decode = s => { try { return decodeURIComponent(s); } catch { return "/"; } };
 http.createServer(async (req, res) => {
-  const u = new URL(req.url, "http://localhost"), api = u.pathname.match(/^\/api\/(team|history|matches)$/);
+  const u = new URL(req.url, "http://localhost"), api = u.pathname.match(/^\/api\/(team|history|matches|live|squad|rivals|field)$/);
   for (const h of HEADERS) res.setHeader(h.key, h.value);
   res.status = n => { res.statusCode = n; return res; }; res.json = j => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(j)); };
   if (api) return load(path.join(root, "api", api[1] + ".js"))({ method: req.method, query: Object.fromEntries(u.searchParams) }, res);

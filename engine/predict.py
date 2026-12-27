@@ -54,7 +54,8 @@ def results(D, out):
     M = D["matches"]; M = M[(M.season == data.LIVE) & (M.gw <= last)]
     fx = {t: [", ".join([f"{S[o]} (H)" for o in m[m.home == c].away] + [f"{S[o]} (A)" for o in m[m.away == c].home]) for m in (M[M.gw == g] for g in range(1, last + 1))] for c, t in S.items()}
     G = pd.read_csv(f"{D['root']}/gameweek_summaries.csv").set_index("id"); who = pl[pl.player_code.isin(x.index)]
-    J = dict(avg=[int(G.average_entry_score[g]) for g in range(1, last + 1)], fx=fx, players={int(i): dict(n=n, t=S.get(t, ""), p=data.POS[q], **{k: row(k, c) for k in week}, s={k: int(round(v)) for k, v in tot.loc[c].items()}) for i, c, n, t, q in zip(who.player_id, who.player_code, who.web_name, who.team_code, who.position)})
+    J = dict(avg=[int(G.average_entry_score[g]) for g in range(1, last + 1)], open=0 if M[M.gw == last].finished.all() else last, fx=fx,      # open: a gameweek with matches still to play
+              players={int(i): dict(n=n, t=S.get(t, ""), p=data.POS[q], **{k: row(k, c) for k in week}, s={k: int(round(v)) for k, v in tot.loc[c].items()}) for i, c, n, t, q in zip(who.player_id, who.player_code, who.web_name, who.team_code, who.position)})
     json.dump(J, open(out, "w"), ensure_ascii=False, separators=(",", ":"))
 
 def check(J, old=None):
