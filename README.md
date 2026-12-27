@@ -10,7 +10,7 @@ Predicted points for every Fantasy Premier League player, the best XI for each g
 
 - **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad.
 - **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. See the best 11 of your 15 and the subs that gain points. Save the transfers you've made on FPL so your squad matches, and reverse them if you change your mind. **Transfers available** lists everyone you can afford, with the points each one would add. Past gameweeks show the points, captains, chips and transfers you made.
-- **Live:** follow your points while matches are on, with bonus as it stands, automatic subs, an estimated live rank and live mini-league tables.
+- **Live:** follow your points while matches are on, in this tab and in My team, with bonus as it stands, automatic subs, an estimated live rank and live mini-league tables.
 - **Friends league:** create a league, share the link, and predict scores and goalscorers for points. No money is involved.
 - **Matches:** expected goals and win, draw and loss chances for every fixture.
 - **Players:** search and sort everyone by predicted points, xG, xA, clean sheets, defensive points and more. Tap any player, anywhere on the site, for their season stats, the next eight fixtures and the model's prediction for each.
@@ -75,7 +75,7 @@ If you change the model, run `RETEST=1 bash refresh.sh` to repeat the accuracy t
 |---|---|
 | `engine/` | Python: downloads the data, trains the models, picks the best squads and collects the news |
 | `site/` | The website, in plain HTML, CSS and JavaScript with no framework |
-| `site/api/` | Small Vercel functions that look up teams, past gameweeks, match results and live points from FPL |
+| `site/api/` | Small Vercel functions that look up teams, past gameweeks, match results and live points from FPL. If FPL refuses one, the page asks again through `spare.js` |
 | `schema.sql` | Supabase database for accounts, saved plans and friends leagues |
 | `refresh.sh` | Runs the whole update |
 | `.github/workflows/daily.yml` | Runs `refresh.sh` every day on GitHub Actions and commits the new data |

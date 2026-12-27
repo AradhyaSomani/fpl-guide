@@ -97,7 +97,7 @@ ${played.length ? `<details><summary>Points each gameweek</summary><div class="s
     try {
       if (fresh || !L) L = await rpc("my_leagues"); if (!L.length) { B = null; return draw(); }
       if (!L.some(l => l.id === id)) { let last = ""; try { last = localStorage.getItem("fpl-league"); } catch (e) {} id = (L.find(l => l.id === last) || L[0]).id; } try { localStorage.setItem("fpl-league", id); } catch (e) {}
-      const [b, mine, r] = await Promise.all([rpc("league_board", { league: id }), rpc("my_picks"), fetch("api/matches").then(r => r.ok ? r.json() : Promise.reject(new Error("The match list didn't load. Try again in a minute.")))]);
+      const [b, mine, r] = await Promise.all([rpc("league_board", { league: id }), rpc("my_picks"), X.ask("matches").catch(() => Promise.reject(new Error("The match list didn't load. Try again in a minute.")))]);
       B = b; M = r.matches; const typing = Object.values(notes).includes("Saving…"); if (!typing) P = new Map(mine.map(p => [p.m, p])); gw = gw || window.League.current(M); msg = "";
       if (!typing) draw(); clearTimeout(tick); if (M.some(m => started(m) && !m.done)) tick = setTimeout(() => { if (opened && !document.hidden && !box.contains(document.activeElement)) load(); }, 60000);
     } catch (e) { msg = e.message; draw(); }

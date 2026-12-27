@@ -1,29 +1,28 @@
 /* The Live page: a team's points while matches are on, its estimated rank, every match with its bonus so far, and mini-league tables. The scoring itself is in live.js. */
 (function () {
   const $ = i => document.getElementById(i), n = v => Number(v).toLocaleString(), time = d => new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), day = d => new Date(d).toLocaleDateString([], { weekday: "short" }), many = (k, w) => `${k} ${w}${k === 1 ? "" : "es"}`;
-  const CHIP = { wildcard: "Wildcard", freehit: "Free Hit", bboost: "Bench Boost", "3xc": "Triple Captain" }, SLOW = "That's a lot of lookups in a short time. Wait a minute.";
-  let X, L = null, S = null, V = null, F = null, seen = null, lg = 0, opened = false, tick = null, at = 0, err = "", asked = {}, busy = false;
+  const CHIP = { wildcard: "Wildcard", freehit: "Free Hit", bboost: "Bench Boost", "3xc": "Triple Captain" };
+  let X, L = null, S = null, V = null, F = null, seen = null, lg = 0, opened = false, tick = null, at = 0, err = "", asked = {}, busy = false, dead = false;
 
-  async function ask(path) {
-    const r = await fetch(`api/${path}`); if (r.status === 403 || r.status === 429) throw new Error(SLOW); let j; try { j = await r.json(); } catch (e) { throw Object.assign(new Error("offline"), { none: true }); }
-    if (!r.ok) throw new Error(j.error || "FPL isn't answering right now. Try again in a minute."); return j;
-  }
-  const on = () => !!L && L.matches.some(m => m.st === 1), going = () => !!L && !L.final, mine = () => { const t = X.team(); return t && S && S.id === +t && S.gw === L.gw ? S : null; };
+  const ask = path => X.ask(path);
+  const on = () => !!L && L.matches.some(m => m.st === 1), going = () => !!L && !L.final, own = () => S && S.id === +X.team() && S.gw === L.gw;
+  /* The squad looked up for this page, or until that arrives the one My team has already loaded, which comes without the leagues. */
+  const mine = () => { const t = X.team(); if (!t || !L) return null; if (own()) return S; const q = X.squad(L.gw); return q ? { ...q, id: +t, gw: L.gw, leagues: [] } : null; };
   const total = q => { const r = Live.score(q, L); return { ...r, live: q.t + r.pts - q.cost }; };
 
   /* ---------- loading ---------- */
   async function refresh(force) {
-    if (busy || (!force && Date.now() - at < 20000)) return; busy = true; clearTimeout(tick);
+    if (busy) return; if (!force && Date.now() - at < 20000) return again(); busy = true; clearTimeout(tick);
     try {
       const was = L && L.gw, id = X.team(); L = await ask("live"); at = Date.now(); err = ""; if (was && was !== L.gw) { S = V = F = seen = null; asked = {}; }
-      if (opened && id && (!mine() || at - S.at > 600000)) { draw(); try { S = { ...await ask(`squad?id=${id}`), at }; seen = null; } catch (e) { if (!mine()) err = e.message; } }
+      if (opened && id && (!own() || at - S.at > 600000)) { X.changed(); draw(); try { S = { ...await ask(`squad?id=${id}`), at }; seen = null; } catch (e) { if (!mine()) err = e.message; } }
       X.changed(); draw(); if (opened && mine()) { league(); field(); }
-    } catch (e) { if (e.none && !L) { busy = false; return X.gone(); } err = e.message === "offline" || e.name === "TypeError" ? "Couldn't reach the live scores. Trying again shortly." : e.message; draw(); }
+    } catch (e) { if (e.none && !L) { dead = true; busy = false; return X.gone(); } err = e.message === "offline" || e.name === "TypeError" ? "Couldn't reach the live scores. Trying again shortly." : e.message; draw(); }
     busy = false; again();
   }
   /* Every minute while something is happening, now and then otherwise, and never while the page is hidden. */
   function again() {
-    clearTimeout(tick); if (!opened || document.hidden || (L && L.final && !err)) return;
+    clearTimeout(tick); if (!(opened || X.watching()) || document.hidden || (L && L.final && !err)) return;
     const soon = !L || err || L.matches.some(m => m.st === 1 || (m.st === 0 && Date.parse(m.ko) - Date.now() < 300000)); tick = setTimeout(() => refresh(true), soon ? 60000 : 300000);
   }
   async function league() {
@@ -32,10 +31,10 @@
     try { const v = await ask(`rivals?id=${want}&gw=${L.gw}`); if (want === lg) { V = { ...v, at: Date.now() }; drawLeague(); } } catch (e) { if (want === lg && (!V || V.id !== want)) $("lv-lnote").textContent = e.message; }
   }
   async function field() {
-    if (F || asked.field || !going() || !mine().r) return; asked.field = true; const gw = L.gw;
+    const s = mine(); if (F || asked.field || !going() || !s || !s.r) return; asked.field = true; const gw = L.gw;
     const got = (await Promise.all([0, 1, 2, 3].map(p => ask(`field?gw=${gw}&part=${p}`).catch(() => null)))).filter(Boolean); if (gw !== L.gw) return;
     if (got.length >= 3) F = { gw, n: got[0].n, known: got.flatMap(g => g.known), teams: got.flatMap(g => g.teams).map(a => ({ w: a[0], t: a[1], cost: a[2], chip: a[3], c: a[4], v: a[5], ids: a[6] })) }; else setTimeout(() => { asked.field = false; }, 120000);
-    drawFigures();
+    drawFigures(); X.changed();
   }
 
   /* ---------- drawing ---------- */
@@ -50,11 +49,14 @@
     $("lv-figs").innerHTML = tile(L.final ? "Gameweek points" : "Live points", r.pts, [q.cost ? `Before a ${q.cost}-point hit` : "", CHIP[q.chip] || ""].filter(Boolean).join(". ") || `${n(r.live)} in total`) +
       tile(p && !p.own ? "Live rank, estimated" : "Overall rank", p ? n(p.rank) : F || asked.field === false || !q.r ? "Not known yet" : "Working…", move) + tile(L.final ? "Average" : "Average so far", L.avg, "From FPL") + tile("Still to play", L.final ? 0 : `${r.left} of ${r.plays.length}`, r.now ? `${r.now} playing now` : "");
   }
+  /* A squad on a pitch: points so far with the captain's doubled, and who is playing, still to play or out. */
+  function show(el, r, fresh) {
+    const fx = p => { const M = L.matches.filter(m => m.h === p.team || m.a === p.team); return M.map(m => { const o = m.h === p.team ? `${m.a} (H)` : `${m.h} (A)`; return m.st === 1 ? `${p.mins}' v ${m.h === p.team ? m.a : m.h}` : m.st ? o : `${day(m.ko)} ${time(m.ko)}`; }).join(", ") || "No match"; }, wait = p => !p.played && !p.done;
+    X.pitch(el, { xi: r.xi, bench: r.bench, captain: r.cap, vice: r.moved ? null : r.vice }, { text: p => wait(p) ? "–" : p.pts * (p === r.cap ? r.k : 1), fx, fresh, extra: p => p.on ? "now" : wait(p) ? "wait" : p.out ? "out" : "" });
+  }
   function drawTeam() {
     const q = seen || mine(), has = !!q; $("lv-side").hidden = !has; $("lv-none").hidden = has || !!err; $("lv-figs").hidden = !mine(); $("lv-lg").hidden = !mine() || !mine().leagues.length; $("lv-desk").classList.toggle("one", !has); if (!has) return;
-    const r = total(q), fx = p => { const M = L.matches.filter(m => m.h === p.team || m.a === p.team); return M.map(m => { const o = m.h === p.team ? `${m.a} (H)` : `${m.h} (A)`; return m.st === 1 ? `${p.mins}' v ${m.h === p.team ? m.a : m.h}` : m.st ? o : `${day(m.ko)} ${time(m.ko)}`; }).join(", ") || "No match"; };
-    const fresh = new Set(r.subs.filter(s => s.sure).map(s => s.on.id)), wait = p => !p.played && !p.done;
-    X.pitch($("lv-pitch"), { xi: r.xi, bench: r.bench, captain: r.cap, vice: r.moved ? null : r.vice }, { text: p => wait(p) ? "–" : p.pts * (p === r.cap ? r.k : 1), fx, fresh, extra: p => p.on ? "now" : wait(p) ? "wait" : p.out ? "out" : "" });
+    const r = total(q); show($("lv-pitch"), r, new Set(r.subs.filter(s => s.sure).map(s => s.on.id)));
     $("lv-who").innerHTML = seen ? `<p><b>${X.esc(seen.name)}</b>, ${X.esc(seen.who)}. ${r.pts} points this gameweek.</p><button type="button" class="q" id="lv-back">Back to my team</button>` : ""; if (seen) $("lv-back").onclick = () => { seen = null; drawTeam(); };
     const bench = r.plays.length === 15 ? 0 : r.bench.reduce((s, p) => s + p.pts, 0), li = (a, b, c = "") => `<div class="li"><div><strong>${a}</strong><small>${b}</small></div>${c ? `<div class="n">${c}</div>` : ""}</div>`, gone = r.xi.filter(p => p.out);
     $("lv-note").innerHTML = `<h3>${L.final ? "Subs and captain" : "Automatic subs and captain"}</h3>` + (r.moved ? li(`${X.esc(r.cap.name)} is captain now`, `The captain, ${nm(q.c)}, didn't play, so the vice-captain's points count ${r.k === 3 ? "three times" : "twice"}`) : !r.cap ? li("No captain's points", "Neither the captain nor the vice-captain played") : "") +
@@ -84,15 +86,18 @@
     $("lv-desk").hidden = !have;
   }
 
+  const wake = () => { if (!dead && (opened || X.watching())) refresh(); };
   window.LivePage = {
     init(x) {
       X = x; $("lv-which").onchange = () => { lg = +$("lv-which").value; try { localStorage.setItem("fpl-live-league", lg); } catch (e) {} league(); };
       $("lv-tab").onclick = e => { const b = e.target.closest("[data-see]"), t = b && V.teams.find(t => t.id === +b.dataset.see); if (!t) return; seen = t.id === mine().id ? null : t; drawTeam(); $("lv-desk").scrollIntoView({ block: "start" }); };
-      document.addEventListener("visibilitychange", () => { if (opened && !document.hidden) refresh(); }); refresh(true);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); }); refresh(true);
     },
     open() { if (opened) return; opened = true; draw(); if (!busy) refresh(true); else setTimeout(() => opened && !mine() && refresh(true), 1500); }, close() { opened = false; clearTimeout(tick); },
     /* For the rest of the site: is a gameweek under way, and what has a player got from it so far? */
-    now: () => L ? { gw: L.gw, final: L.final, on: on() } : null,
+    now: () => L ? { gw: L.gw, final: L.final, on: on(), avg: L.avg, el: L.el, why: L.why, at: time(at), begun: t => L.matches.some(m => m.st && (m.h === t || m.a === t)) } : null,
+    total, show, wake,
+    rank(q, r) { field(); return place(q, r); },
     card(id) {
       const e = L && L.el[id]; if (!e || L.final || !(e[6] || L.matches.some(m => m.st && (m.h === e[1] || m.a === e[1])))) return ""; const w = L.why[id] || [];
       return `<h3>Gameweek ${L.gw} so far: ${e[3]} point${e[3] === 1 ? "" : "s"}</h3>${w.length ? `<dl class="facts">${w.map(([k, v, p]) => `<div><dt>${Live.NAME[k] || X.esc(k)}${k === "clean_sheets" ? "" : ` (${v})`}</dt><dd>${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}</dd></div>`).join("")}</dl>` : `<p>${e[6] ? "No points from anything yet." : "Hasn't played."}</p>`}`;

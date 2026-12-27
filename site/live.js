@@ -21,6 +21,12 @@
     return { xi, bench, subs, cap, vice: v, moved: !!c && c.out && cap === v, k, pts, plays, left: plays.filter(p => !p.done && !p.on && !p.mins).length, now: plays.filter(p => p.on).length };
   }
 
+  /* The same squad, taken from a week of the season's history instead: picks are [player, multiplier, 1 captain or 2 vice], in FPL's order after its own subs, which are undone here. */
+  function squad(w, before) {
+    const ids = w.picks.map(p => p[0]); for (const [on, off] of [...(w.subs || [])].reverse()) { const a = ids.indexOf(on), b = ids.indexOf(off); if (a >= 0 && b >= 0) [ids[a], ids[b]] = [off, on]; }
+    const who = k => (w.picks.find(p => p[2] === k) || [0])[0]; return { t: w.total - w.pts + w.hit, cost: w.hit, chip: w.chip || "", c: who(1), v: who(2), ids, r: before ? before.rank : 0, fpl: { total: w.total, rank: w.rank } };
+  }
+
   /* Overall rank, estimated. F is a sample of teams from all over the table: t their total before this gameweek, w how many teams each stands for, plus their squads.
      A: some teams' exact [total, rank] before this gameweek. The estimate asks: allowing for how far teams near you have moved this week, how many are now ahead of you? */
   function rank(me, F, A, N, L) {
@@ -36,5 +42,5 @@
     return all ? Math.max(1, Math.round(top / all) + 1) : null;
   }
   const round = r => { const k = Math.pow(10, Math.max(0, Math.floor(Math.log10(r)) - 2)); return Math.round(r / k) * k; };   // three figures is as exact as an estimate gets
-  const api = { bonus, get, score, rank, round, over, NAME }; if (typeof module !== "undefined") module.exports = api; else root.Live = api;
+  const api = { bonus, get, score, squad, rank, round, over, NAME }; if (typeof module !== "undefined") module.exports = api; else root.Live = api;
 })(typeof self !== "undefined" ? self : this);
