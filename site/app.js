@@ -13,9 +13,9 @@ const fix = (t, g) => (teamFix[t + g] || []).map(m => m.opp + (m.home ? " (H)" :
 const near = (p, n) => sum(p.x.slice(0, n), v => v), li = (a, b, n) => `<div class="li"><div><strong>${a}</strong><small>${b}</small></div><div class="n">${n}</div></div>`;
 /* Any element with data-player opens that player's card. */
 const who = p => `<button type="button" class="nm" data-player="${p.id}">${esc(p.name)}</button>`;
-const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : by.has(p.id) ? `button type="button" data-player="${p.id}"` : "div"} class="pl ${o.cls || ""}">${o.cap ? '<i class="c" title="Captain">C</i>' : o.vice ? '<i class="v" title="Vice-captain">V</i>' : ""}${o.warn ? `<i class="w" title="${esc(o.warn)}">!</i>` : ""}${shirt(p.team)}<b>${esc(p.name)}</b><span class="x">${o.text}</span><small>${esc(o.fx)}</small></${o.btn || by.has(p.id) ? "button" : "div"}>`;
+const card = (p, o) => `<${o.btn ? `button type="button" data-id="${p.id}" aria-pressed="${!!o.on}"` : by.has(p.id) ? `button type="button" data-player="${p.id}"` : "div"} class="pl ${o.cls || ""}">${o.cap ? '<i class="c" title="Captain">C</i>' : o.vice ? '<i class="v" title="Vice-captain">V</i>' : ""}${o.warn ? `<i class="w" title="${esc(o.warn)}">!</i>` : ""}${shirt(p.team)}<b>${esc(p.name)}</b><span class="x">${o.text}</span>${o.marks || ""}<small>${esc(o.fx)}</small></${o.btn || by.has(p.id) ? "button" : "div"}>`;
 function pitch(el, l, o) {
-  const c = p => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, warn: p.st && p.st !== "a" ? p.news : "", text: o.text ? o.text(p) : o.show(o.val(p) * m), fx: o.fx(p), cls: [o.extra ? o.extra(p) : "", o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
+  const c = p => { const cap = p === l.captain, m = o.mult ? o.mult(p) : cap ? (o.tc ? 3 : 2) : 1; return card(p, { btn: o.btn, on: o.sel === p.id, cap, vice: p === l.vice, warn: p.st && p.st !== "a" ? p.news : "", text: o.text ? o.text(p) : o.show(o.val(p) * m), fx: o.fx(p), marks: o.marks ? o.marks(p) : "", cls: [o.extra ? o.extra(p) : "", o.fresh && o.fresh.has(p.id) ? "new" : "", o.can && o.can(p) ? "can" : ""].join(" ") }); };
   el.innerHTML = FPL.ORDER.map(k => `<div class="line">${l.xi.filter(p => p.pos === k).map(c).join("")}</div>`).join("") + `<div class="line benchl">${l.bench.map(c).join("")}</div>`;
 }
 
@@ -350,7 +350,7 @@ function boot(state) {
   const w = D.wildcard; $("wc-sub").textContent = `The best 15 for gameweeks ${D.gws[0]} to ${D.gws[Math.min(5, D.gws.length - 1)]}, costing £${f1(w.cost)}m.`;
   $("wc").innerHTML = w.squad.map(i => by.get(i)).sort((a, b) => FPL.ORDER.indexOf(a.pos) - FPL.ORDER.indexOf(b.pos)).map(p => li(who(p), `${p.team}, £${f1(p.price)}m`, f1(near(p, 6)))).join("");
   if (ONLINE) Friends.init({ D, by, esc, shirt, ask: lookup }); else document.querySelector('nav a[href="#league"]').remove();
-  LivePage.init({ esc, pitch, ask: lookup, changed: liveNow, watching: () => !$("v-my-team").hidden && !!SE, team: () => T.example ? null : T.id,
+  LivePage.init({ esc, pitch, shirt, ask: lookup, changed: liveNow, watching: () => !$("v-my-team").hidden && !!SE, team: () => T.example ? null : T.id,
     squad: gw => SEASON && SEASON.of === T.id ? played(gw) : null, club: t => (D.teams.find(x => x.short === t) || { name: t }).name,
     gone: () => { VIEWS.splice(VIEWS.indexOf("live"), 1); $("nav-live").remove(); $("v-live").hidden = true; route(); } });      // copies of the site that can't reach FPL have no Live page
   drawXI(); drawTeam(); drawSeason(); drawMatches(); drawPlayers(); drawNews(); drawModel(); route();

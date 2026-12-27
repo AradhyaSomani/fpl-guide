@@ -10,7 +10,7 @@ Predicted points for every Fantasy Premier League player, the best XI for each g
 
 - **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad.
 - **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. See the best 11 of your 15 and the subs that gain points. Save the transfers you've made on FPL so your squad matches, and reverse them if you change your mind. **Transfers available** lists everyone you can afford, with the points each one would add. Past gameweeks show the points, captains, chips and transfers you made.
-- **Live:** follow your points while matches are on, in this tab and in My team, with bonus as it stands, automatic subs, an estimated live rank and live mini-league tables.
+- **Live:** scores, your points and your rank while matches are on, updated every 30 seconds with bonus as it stands and automatic subs. A feed shows each goal, assist, card and bonus change, and what it does for you against teams around your rank. You also get the points you need for a green arrow, the players helping and hurting you, every player's points in each match, and live mini-league tables where you can open any rival's team. My team shows the live points too.
 - **Friends league:** create a league, share the link, and predict scores and goalscorers for points. No money is involved.
 - **Matches:** expected goals and win, draw and loss chances for every fixture.
 - **Players:** search and sort everyone by predicted points, xG, xA, clean sheets, defensive points and more. Tap any player, anywhere on the site, for their season stats, the next eight fixtures and the model's prediction for each.
@@ -43,7 +43,9 @@ Two things to keep in mind. A single player's score in one week is mostly luck, 
 
 ## How the live rank works
 
-FPL doesn't publish live ranks, so the site estimates one. It scores 320 real teams from the top to the bottom of the overall table with the points, bonus and automatic subs as they stand, then works out how many teams are ahead of you. Compared with FPL's own rank for 80 other teams, the typical miss was 1 to 6%, and larger inside the top few hundred.
+The site shows FPL's own rank whenever FPL has counted the same points for you as the site has. When it hasn't, for example because an automatic sub is still to come, the site estimates your rank. It scores 320 real teams from the top to the bottom of the overall table with the points, bonus and automatic subs as they stand, then works out how many teams are ahead of you. Compared with FPL's own rank for 80 other teams, the typical miss was 1 to 6%, and larger inside the top few hundred.
+
+The teams in that sample closest to your rank also give the points to beat, the popular captains and what each player is worth to you.
 
 ## Run it on your computer
 
