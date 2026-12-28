@@ -1,7 +1,331 @@
 {
-"updated": "2026-12-27T15:26+00:00",
+"updated": "2026-12-28T19:12+00:00",
 "errors": [],
 "items": [
+{
+"kind": "transfer",
+"title": "Transfer Centre LIVE Retire after 1,000 goals? Ronaldo gives update on future",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours",
+"date": "2026-12-28T18:30+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Arsenal latest: French club want to sign highly-rated academy player",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025486/arsenal-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-28T17:49+00:00",
+"players": []
+},
+{
+"kind": "injury",
+"title": "Should players be sent off for feigning injury?",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628176/should-players-get-a-red-card-for-feigning-injury-after-mason-mount-and-ousmane-diomande-went-down-in-man-utd-vs-nottingham-forest",
+"date": "2026-12-28T17:48+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Forest latest: Atalanta's Ederson targeted",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279316/nottingham-forest-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-28T17:45+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Man Utd transfer stance could open door to Amad exit",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cqzrrl5lxvlgo",
+"date": "2026-12-28T17:25+00:00",
+"players": [
+431
+]
+},
+{
+"kind": "news",
+"title": "Sutton's predictions v superstar DJ Paul Oakenfold",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c6700jl72718o",
+"date": "2026-12-28T16:21+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "PL talking points: Spurs attack face tough test as pressure ramps up on Moyes",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628032/premier-league-talking-points-as-spurs-face-brighton-test-man-utd-chase-back-to-back-wins-aston-villa-and-liverpool-prepare-for-shoot-out",
+"date": "2026-12-28T15:30+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Man City latest: Maresca seeing signs of consistency needed for title challenge",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025499/man-city-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-28T13:30+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Hull latest: Luck not behind bright start, insists Holden",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13548674/hull-city-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-28T13:30+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Everton latest: We need to find another way to win, says Moyes",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279303/everton-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-28T12:28+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "McNulty's Premier League half-term report: How have teams fared so far?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c64gg9rz24pxo",
+"date": "2026-12-28T12:02+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Man Utd latest: Tielemans backs Rashford to play 'massive' role after ending goal drought",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-28T12:00+00:00",
+"players": [
+43,
+429
+]
+},
+{
+"kind": "news",
+"title": "Fulham latest: Arbeloa under increasing pressure ahead of Arsenal match",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279313/fulham-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-28T12:00+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Why Gomez is the Premier League's most unusual player",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628030/diego-gomez-brightons-midfielder-turned-winger-is-the-premier-leagues-most-unique-player",
+"date": "2026-12-28T09:29+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Geronimo! Is Rulli good enough to replace Donnarumma for Man City?",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13627816/geronimo-rulli-who-is-the-manchester-city-goalkeeper-set-to-replace-gianluigi-donnarumma-in-enzo-marescas-side",
+"date": "2026-12-28T08:00+00:00",
+"players": [
+384,
+587
+]
+},
+{
+"kind": "news",
+"title": "Aston Villa latest: Neville hails Emery 'as best coach in the Premier League'",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025491/aston-villa-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-28T08:00+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Who has made Troy's Premier League team of the week?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c9kggrzydz8ko",
+"date": "2026-12-27T23:56+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Two wins and no clean sheets in nine - Arsenal keep giving other clubs hope",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/ck86634eg437o",
+"date": "2026-12-27T23:21+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "How Rashford gave Man Utd something different in number nine role",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cmn00ygz8y07o",
+"date": "2026-12-27T23:21+00:00",
+"players": [
+429
+]
+},
+{
+"kind": "injury",
+"title": "'VAR needs more cameras' - Frank unhappy but was Havertz goal handball?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cqrkkej1kjmro",
+"date": "2026-12-27T23:01+00:00",
+"players": [
+26
+]
+},
+{
+"kind": "injury",
+"title": "Should Arsenal's goal have been ruled out for handball?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cq233n1l1j0zo",
+"date": "2026-12-27T23:01+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Keane: 'Complacent' Arsenal slacking and giving teams hope",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13627908/arsenal-accused-of-complacency-after-crystal-palace-draw-as-premier-league-lead-cut-to-four-points",
+"date": "2026-12-27T22:00+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Arteta unhappy with 'messy' Arsenal performance",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cx4gg49g0edyo",
+"date": "2026-12-27T21:50+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Arsenal goal was handball - Frank",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cqkggnrgrx58o",
+"date": "2026-12-27T21:50+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'Lethal' Joao Pedro returns in style - did Rogers predict it with FPL reveal?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cwm221j3nvvjo",
+"date": "2026-12-27T21:32+00:00",
+"players": [
+40,
+165
+]
+},
+{
+"kind": "news",
+"title": "Disasi header earns Palace deserved draw against Arsenal",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c3n0lwww9nkno",
+"date": "2026-12-27T21:32+00:00",
+"players": [
+153
+]
+},
+{
+"kind": "news",
+"title": "Rashford scores stunner as Man Utd beat Forest",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cr3wg3339eeyo",
+"date": "2026-12-27T21:32+00:00",
+"players": [
+429
+]
+},
+{
+"kind": "news",
+"title": "Joao Pedro scores hat-trick as Chelsea win at Coventry",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cm5y1777qqrpo",
+"date": "2026-12-27T21:32+00:00",
+"players": [
+165
+]
+},
+{
+"kind": "news",
+"title": "'I hate myself today' - Glasner 'upset' at Man Utd goals",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cwx225xx1xljo",
+"date": "2026-12-27T21:30+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "A rare win - but who rated highest for Man Utd against Nottm Forest?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cwyvv44ddpyqo",
+"date": "2026-12-27T21:30+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Rashford ends two-year wait for Man Utd goal - but no corner turned yet",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cqn44m149vjro",
+"date": "2026-12-27T21:11+00:00",
+"players": [
+429
+]
+},
+{
+"kind": "news",
+"title": "Disasi defiant, Tzolis struggles - Palace v Arsenal ratings",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cr744enppxeeo",
+"date": "2026-12-27T21:09+00:00",
+"players": [
+153,
+557
+]
+},
+{
+"kind": "news",
+"title": "Pochettino 'so happy' with win over Forest",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cwr775eg352lo",
+"date": "2026-12-27T19:14+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Set up 'not good enough' - Glasner takes blame for Man Utd defeat",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cqg778zl7rg4o",
+"date": "2026-12-27T19:13+00:00",
+"players": []
+},
+{
+"kind": "injury",
+"title": "Joao Pedro among world's best, says Alonso... but is striker injured again?",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13627898/xabi-alonso-special-joao-pedro-among-worlds-best-strikers-but-felt-knock-on-knee-before-substitution",
+"date": "2026-12-27T17:13+00:00",
+"players": [
+165
+]
+},
+{
+"kind": "news",
+"title": "Xabi Alonso post-match interview - Coventry 1-3 Chelsea",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cmqxxr95g9ggo",
+"date": "2026-12-27T16:45+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Frank Lampard post-match interview - Coventry v Chelsea",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cr3wwp8v9nd0o",
+"date": "2026-12-27T16:45+00:00",
+"players": []
+},
 {
 "kind": "injury",
 "title": "Caoimhín Kelleher (BRE): available again",
@@ -621,6 +945,16 @@
 },
 {
 "kind": "news",
+"title": "Spurs latest: De Zerbi defends 'clear and honest' Marmoush comments",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-26T08:28+00:00",
+"players": [
+401
+]
+},
+{
+"kind": "news",
 "title": "Spurs latest: 'Forwards need Maddison levels of confidence,' says De Zerbi",
 "source": "Sky Sports",
 "url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
@@ -691,6 +1025,14 @@
 "source": "Sky Sports",
 "url": "https://www.skysports.com/football/live-blog/11661/13025496/newcastle-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
 "date": "2026-12-25T09:45+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Sunderland great Kerr passes away, aged 79",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13375102/sunderland-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-25T09:28+00:00",
 "players": []
 },
 {
@@ -1016,358 +1358,7 @@
 116,
 121
 ]
-},
-{
-"kind": "injury",
-"title": "Spurs: Tosin out for at least 10 days, Sávio and Mudryk not back yet",
-"source": "Fantasy Football Scout",
-"url": "https://www.fantasyfootballscout.co.uk/2026/12/23/fpl-gameweek-17-team-news-wednesdays-live-injury-updates",
-"date": "2026-12-23T13:35+00:00",
-"players": [
-147,
-403,
-578
-]
-},
-{
-"kind": "news",
-"title": "Maresca happy with Donnarumma despite mistakes",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cmg44q77zw4yo",
-"date": "2026-12-23T13:06+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "transfer",
-"title": "Rumour: Kevin Schade could be available in January, with Arsenal looking",
-"source": "FootballTransfers",
-"url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/arsenal-given-boost-antonio-nusa-alternative-available-january-transfer-kevin-schade",
-"date": "2026-12-23T13:02+00:00",
-"players": [
-94
-]
-},
-{
-"kind": "transfer",
-"title": "Rumour: Man Utd knocked back by Real Madrid over Éder Militão",
-"source": "FootballTransfers",
-"url": "https://www.footballtransfers.com/en/transfer-news/es-la-liga/2026/12/man-utd-transfer-response-real-madrid-over-january-signing-eder-militao",
-"date": "2026-12-23T12:34+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Rumour: Arsenal trying to beat Chelsea to Alex Scott",
-"source": "FootballTransfers",
-"url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/arsenal-planning-stunning-hijack-chelsea-alex-scott-transfer",
-"date": "2026-12-23T12:02+00:00",
-"players": [
-69
-]
-},
-{
-"kind": "injury",
-"title": "Arsenal latest: Could Saka return this weekend?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025486/arsenal-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-23T12:00+00:00",
-"players": [
-12
-]
-},
-{
-"kind": "transfer",
-"title": "Every completed Premier League January deal, updated as they happen",
-"source": "FootballTransfers",
-"url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/11/premier-league-2027-january-transfers-done-deals-all-completed-confirmed-signings-official",
-"date": "2026-12-23T12:00+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "O'Reilly agrees contract extension as Man City appeal verdict looms",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627042/man-citys-nico-oreilly-agrees-contract-extension-as-appeal-verdict-looms-in-case-against-premier-league",
-"date": "2026-12-23T10:44+00:00",
-"players": [
-387
-]
-},
-{
-"kind": "news",
-"title": "Man City latest: Maresca defends Donnarumma again after error against Hull",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025499/man-city-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-23T10:15+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "transfer",
-"title": "Man Utd latest: Three years since INEOS deal agreed",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-23T10:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Ipswich close to appointing England assistant Barry",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cm0qqzp8yjvdo",
-"date": "2026-12-22T20:19+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Man Utd consider move for England striker Toney",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cmx2240r5p43o",
-"date": "2026-12-22T19:46+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "PL Predictions: How will your team fare on Boxing Day?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13626869/premier-league-predictions-jones-knows-best-bets-manchester-united-vs-nottingham-forest-crystal-palace-vs-arsenal-and-more",
-"date": "2026-12-22T19:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Spurs latest: 'We have been unlucky with penalties' - De Zerbi",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-22T17:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Why Manzambi is such a fun addition to the Premier League",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13616075/johan-manzambi-brings-more-than-assists-to-aston-villa-8211-he-is-one-of-the-most-fun-players-to-watch-in-the-premier-league",
-"date": "2026-12-22T14:00+00:00",
-"players": [
-53
-]
-},
-{
-"kind": "transfer",
-"title": "Every Premier League club's January transfer plans revealed",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-january-window",
-"date": "2026-12-22T13:51+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "The tactical tweak that could save Man Utd from relegation",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13626509/mauricio-pochettinos-switch-to-a-back-three-could-tactical-tweak-keep-man-utd-in-premier-league",
-"date": "2026-12-22T11:34+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Man City appeal hearing concludes - this is what happens now",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cjr4gy66nn0eo",
-"date": "2026-12-22T10:39+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "The Arsenal youngster stepping out of his comfort zone to make a name for himself",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c64gnnegex0lo",
-"date": "2026-12-22T09:37+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Alysson outshines Estevao as Villa's £10m Brazilian find impresses again",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/ck0jjpj3d238o",
-"date": "2026-12-22T00:07+00:00",
-"players": [
-52
-]
-},
-{
-"kind": "news",
-"title": "One rushed and one overturned - Aston Villa's red-card chaos",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cx7vv5vzr7reo",
-"date": "2026-12-22T00:06+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Who has made Troy's Premier League team of the week?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/ck988582qyngo",
-"date": "2026-12-21T23:59+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "'Resilient' and 'cool' - Emery praises Villa spirit after Chelsea win",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c8n55r5nv70zo",
-"date": "2026-12-21T23:30+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "'We could have done better' - Alonso on Chelsea defeat by Villa",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cmy00njgy3n5o",
-"date": "2026-12-21T23:11+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Alysson double helps 10-man Villa beat Chelsea to extend unbeaten run",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cxj05vve9lr1o",
-"date": "2026-12-21T22:52+00:00",
-"players": [
-52
-]
-},
-{
-"kind": "transfer",
-"title": "Striker, centre-back and left-back - rock-bottom Man Utd's January transfer plan",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cmvggxz6ve3wo",
-"date": "2026-12-21T14:14+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "I block critics on social media - Kerkez",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c6177gn1ppw9o",
-"date": "2026-12-21T12:01+00:00",
-"players": [
-358
-]
-},
-{
-"kind": "news",
-"title": "'What have we got VAR for?' - Shearer and Rooney criticise Maguire penalty decision",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cvgll2n49dwyo",
-"date": "2026-12-21T00:00+00:00",
-"players": [
-418
-]
-},
-{
-"kind": "news",
-"title": "Man Utd players need to acknowledge relegation battle - Rooney",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cm4ggdll5g5do",
-"date": "2026-12-20T23:17+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Ipswich sack manager O'Neil after just six months",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo",
-"date": "2026-12-20T22:54+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Arsenal eye winger Nusa as Arteta bids to boost attack",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c65yylgk5jn7o",
-"date": "2026-12-20T21:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "'It became a basketball game' - Arteta dissatisfied despite Arsenal win",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cm0rrw1znypwo",
-"date": "2026-12-20T20:49+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "'The team is alive' - Pochettino on Arsenal defeat",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c6744jql9z4eo",
-"date": "2026-12-20T20:40+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Forest withstand nervy finish to earn win over Everton",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cqn7088ev33eo",
-"date": "2026-12-20T20:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Arsenal edge five-goal contest to leave Man Utd bottom at Christmas",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cxr5g11e830do",
-"date": "2026-12-20T20:03+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Palace squander two-goal lead as Sunderland leave it late to earn point",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cr4gn88p23xno",
-"date": "2026-12-20T20:03+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Brighton dismantle Ipswich to bring O'Neil's reign to an end",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c9rkkm27rn2po",
-"date": "2026-12-20T20:02+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Another collapse and a worrying injury - Palace rue latest costly finale",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c9m22nxnnl0eo",
-"date": "2026-12-20T19:13+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Man Utd bottom of the table at Christmas - what does history tell us?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c6jrrd7gr1d2o",
-"date": "2026-12-20T18:53+00:00",
-"players": []
 }
 ],
-"training": {
-"356": {
-"s": "missed",
-"title": "Van Dijk hasn't trained this week and is rated 25% to face Hull",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00"
-},
-"336": {
-"s": "back",
-"title": "Leeds: Gudmundsson and Stach very doubtful, Okafor back in training",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00"
-}
-}
+"training": {}
 }
