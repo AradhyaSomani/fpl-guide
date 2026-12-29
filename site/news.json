@@ -1,7 +1,281 @@
 {
-"updated": "2026-12-28T19:12+00:00",
+"updated": "2026-12-29T16:41+00:00",
 "errors": [],
 "items": [
+{
+"kind": "injury",
+"title": "Marco Palestra (CHE): Unspecified injury - Unknown return date",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+152
+]
+},
+{
+"kind": "injury",
+"title": "Bukayo Saka (ARS): Thigh injury - Expected back 2 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+12
+]
+},
+{
+"kind": "injury",
+"title": "Victor Lindelöf (AVL): Hamstring injury - 50% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+37
+]
+},
+{
+"kind": "injury",
+"title": "João Pedro Junqueira de Jesus (CHE): Knee injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+165
+]
+},
+{
+"kind": "injury",
+"title": "Tyrick Mitchell (CRY): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+204
+]
+},
+{
+"kind": "injury",
+"title": "Jørgen Strand Larsen (CRY): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+222
+]
+},
+{
+"kind": "injury",
+"title": "Lewie Coyle (HUL): Concussion - Expected back 2 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+280
+]
+},
+{
+"kind": "injury",
+"title": "Emersonn Correia da Silva (IPS): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+316
+]
+},
+{
+"kind": "injury",
+"title": "Virgil van Dijk (LIV): Knee injury - 50% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+356
+]
+},
+{
+"kind": "injury",
+"title": "Patrick Dorgu (MUN): Knock - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+415
+]
+},
+{
+"kind": "injury",
+"title": "Lisandro Martínez (MUN): Unspecified injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+419
+]
+},
+{
+"kind": "injury",
+"title": "Matheus Santos Carneiro da Cunha (MUN): Unspecified injury - 50% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+428
+]
+},
+{
+"kind": "injury",
+"title": "Joshua Zirkzee (MUN): Illness - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+440
+]
+},
+{
+"kind": "injury",
+"title": "Daniel Muñoz Mejía (NFO): Knee injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+201
+]
+},
+{
+"kind": "injury",
+"title": "Jair Paula da Cunha Filho (NFO): Knee injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+474
+]
+},
+{
+"kind": "injury",
+"title": "Brandon Austin (TOT): Calf injury - Unknown return date",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+495
+]
+},
+{
+"kind": "injury",
+"title": "Martin Dubravka (TOT): Knee injury - Expected back 3 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+497
+]
+},
+{
+"kind": "injury",
+"title": "Levi Samuels Colwill (CHE): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-29T16:41+00:00",
+"players": [
+149
+]
+},
+{
+"kind": "transfer",
+"title": "Arsenal must use 'special talent' Dowman - Arteta",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cmreew502yqqo",
+"date": "2026-12-29T16:20+00:00",
+"players": [
+20
+]
+},
+{
+"kind": "news",
+"title": "'Mistake to stay quiet' - Fofana apologises to Chelsea fans",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c90kkgz05eg3o",
+"date": "2026-12-29T14:17+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Liverpool latest: Iraola waiting on key players ahead trip to Aston Villa",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-29T13:40+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'My message was wrong' - Fofana apologises to Chelsea fans over interview",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628325/wesley-fofana-chelsea-defender-apologises-to-fans-and-the-club-and-admits-his-message-was-wrong-in-youtube-interview",
+"date": "2026-12-29T13:30+00:00",
+"players": []
+},
+{
+"kind": "injury",
+"title": "Chelsea latest: Joao Pedro avoids serious knee injury",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025497/chelsea-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-29T12:19+00:00",
+"players": [
+165
+]
+},
+{
+"kind": "news",
+"title": "Pogba urges legends to stop 'killing' Man Utd in media",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c3lyyd8g4v44o",
+"date": "2026-12-29T11:39+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "The potential striker signings that could save a club's season",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cq9vvm2yjp9yo",
+"date": "2026-12-29T08:21+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Youth, exits and a left-side issue - Arsenal's transfer dilemmas",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cqvggey73kp7o",
+"date": "2026-12-29T06:53+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Papers: Cherki considering his Man City future",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628206/rayan-cherki-considering-his-future-at-manchester-city-after-losing-starting-place-paper-talk",
+"date": "2026-12-28T22:15+00:00",
+"players": [
+399
+]
+},
+{
+"kind": "news",
+"title": "Football Daily",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sounds/play/p0pwgdry",
+"date": "2026-12-28T21:55+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Everton owners at heart of crisis - but Moyes must also take blame",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c6jrr8v1y9e5o",
+"date": "2026-12-28T19:25+00:00",
+"players": []
+},
 {
 "kind": "transfer",
 "title": "Transfer Centre LIVE Retire after 1,000 goals? Ronaldo gives update on future",
@@ -24,6 +298,14 @@
 "source": "Sky Sports",
 "url": "https://www.skysports.com/football/news/11661/13628176/should-players-get-a-red-card-for-feigning-injury-after-mason-mount-and-ousmane-diomande-went-down-in-man-utd-vs-nottingham-forest",
 "date": "2026-12-28T17:48+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Forest latest: Glasner warns Forest after Man Utd performance",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279316/nottingham-forest-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-28T17:45+00:00",
 "players": []
 },
 {
@@ -50,6 +332,14 @@
 "source": "BBC Sport",
 "url": "https://www.bbc.co.uk/sport/football/articles/c6700jl72718o",
 "date": "2026-12-28T16:21+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "PL talking points: Spurs attack faces tough test as pressure ramps up on Moyes",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628032/premier-league-talking-points-as-spurs-face-brighton-test-man-utd-chase-back-to-back-wins-aston-villa-and-liverpool-prepare-for-shoot-out",
+"date": "2026-12-28T15:30+00:00",
 "players": []
 },
 {
@@ -90,6 +380,22 @@
 "source": "BBC Sport",
 "url": "https://www.bbc.co.uk/sport/football/articles/c64gg9rz24pxo",
 "date": "2026-12-28T12:02+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Man Utd latest: Martinez boost as transfer plans explained",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-28T12:00+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Fulham latest: I am right man to turn things around, insists Arbeloa",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279313/fulham-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-28T12:00+00:00",
 "players": []
 },
 {
@@ -208,17 +514,6 @@
 },
 {
 "kind": "news",
-"title": "'Lethal' Joao Pedro returns in style - did Rogers predict it with FPL reveal?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cwm221j3nvvjo",
-"date": "2026-12-27T21:32+00:00",
-"players": [
-40,
-165
-]
-},
-{
-"kind": "news",
 "title": "Disasi header earns Palace deserved draw against Arsenal",
 "source": "BBC Sport",
 "url": "https://www.bbc.co.uk/sport/football/videos/c3n0lwww9nkno",
@@ -244,6 +539,17 @@
 "url": "https://www.bbc.co.uk/sport/football/videos/cm5y1777qqrpo",
 "date": "2026-12-27T21:32+00:00",
 "players": [
+165
+]
+},
+{
+"kind": "news",
+"title": "'Lethal' Joao Pedro returns in style - did Rogers predict it with FPL reveal?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cwm221j3nvvjo",
+"date": "2026-12-27T21:32+00:00",
+"players": [
+40,
 165
 ]
 },
@@ -945,6 +1251,14 @@
 },
 {
 "kind": "news",
+"title": "Spurs latest: Tottenham in talks to appoint second sporting director",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-26T08:28+00:00",
+"players": []
+},
+{
+"kind": "news",
 "title": "Spurs latest: De Zerbi defends 'clear and honest' Marmoush comments",
 "source": "Sky Sports",
 "url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
@@ -1052,312 +1366,6 @@
 "url": "https://www.bbc.co.uk/sport/football/articles/cwd00g71kdk4o",
 "date": "2026-12-24T16:25+00:00",
 "players": []
-},
-{
-"kind": "transfer",
-"title": "Man Utd latest: Pochettino outlines need for 'warriors' in January",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-24T15:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Sutton's predictions v Everything Everything drummer Michael Spearman",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cme33101z2pzo",
-"date": "2026-12-24T13:56+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Bottom at Christmas: How Man Utd are pulling off the reverse Leicester",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13626472/man-utd-bottom-of-the-premier-league-at-christmas-a-reverse-leicester-where-bad-decisions-made-the-impossible-possible",
-"date": "2026-12-24T13:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Spurs latest: Richarlison exit makes it four years in a row top scorer leaves",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025489/tottenham-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-24T13:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Fulham latest: 'Arbeloa urgently needs Smith Rowe to deliver'",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13279313/fulham-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-"date": "2026-12-24T13:00+00:00",
-"players": [
-262
-]
-},
-{
-"kind": "news",
-"title": "Barry to remain with England as Ipswich move off",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c674480gm220o",
-"date": "2026-12-24T12:59+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Arsenal latest: Vini Jr or Nusa? Who would be the better signing?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025486/arsenal-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-24T12:20+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Liverpool favour Fajardo as new technical director",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cmwyyxrj9g3wo",
-"date": "2026-12-24T12:01+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Transfer Centre LIVE! Richarlison leaves Spurs to join Trabzonspor",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours",
-"date": "2026-12-24T12:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Ipswich fail to reach agreement with England's Barry as new head coach",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627258/ipswich-head-coach-anthony-barry-talks-break-down-as-tractor-boys-seek-gary-oneil-successor",
-"date": "2026-12-24T11:55+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Chelsea latest: Penders signs contract extension",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025497/chelsea-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-24T11:38+00:00",
-"players": [
-560
-]
-},
-{
-"kind": "news",
-"title": "Boxing Day talking points: Gakpo key for Liverpool, is this Solanke's moment?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13626705/premier-league-boxing-day-games-hull-vs-liverpool-newcastle-vs-man-city-man-utd-vs-nottingham-forest-and-crystal-palace-vs-arsenal-talking-points",
-"date": "2026-12-24T10:30+00:00",
-"players": [
-367
-]
-},
-{
-"kind": "transfer",
-"title": "Transfer Centre LIVE! Liverpool lead Chelsea in race to sign Camara",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours",
-"date": "2026-12-24T10:30+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Everton latest: Moyes looking for transfer boost",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13279303/everton-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-"date": "2026-12-24T10:00+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Arsenal may reignite Vinicius Jr interest in January",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627209/arsenal-transfer-news-real-madrid-forward-vinicius-jr-could-be-targeted-again-in-january",
-"date": "2026-12-24T09:31+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Is it time for Donnarumma to be replaced as Man City No 1?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13626785/gianluigi-donnarumma-should-man-city-goalkeeper-be-replaced-after-several-high-profile-mistakes",
-"date": "2026-12-24T09:00+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "news",
-"title": "Yeboah, Asprilla, Wanchope - who is your club's cult hero?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c5vg21m8emlro",
-"date": "2026-12-24T06:20+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Rumour: Man Utd offered Balogun by his agent, no bid made",
-"source": "SportPesa blog",
-"url": "https://blog.ke.sportpesa.com/2026/12/24/manchester-united-transfer-news/",
-"date": "2026-12-24T06:00+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Van Dijk hasn't trained this week and is rated 25% to face Hull",
-"source": "PL News Now",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Saka ahead of schedule but doubtful for Crystal Palace, says Arteta",
-"source": "PL News Now",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Brobbey has a new, significant injury, says Le Bris",
-"source": "PL News Now",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00",
-"players": [
-552
-]
-},
-{
-"kind": "injury",
-"title": "João Pedro is back from two months out; Chelsea will check on him before Coventry",
-"source": "PL News Now",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00",
-"players": [
-165
-]
-},
-{
-"kind": "injury",
-"title": "Leeds: Gudmundsson and Stach very doubtful, Okafor back in training",
-"source": "PL News Now",
-"url": "https://premierleaguenewsnow.com/2026/12/24/fpl-gameweek-17-tips-captain-injury-news/",
-"date": "2026-12-23T23:51+00:00",
-"players": [
-331,
-335,
-336
-]
-},
-{
-"kind": "transfer",
-"title": "Papers: Man Utd linked with 'Mick Jagger lookalike'",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627151/man-utd-among-clubs-eyeing-move-for-boca-juniors-youngster-likened-to-mick-jagger-paper-talk",
-"date": "2026-12-23T22:15+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Unlicensed gambling firms to be banned from football sponsorships",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/12507208/football-latest-news-gossip",
-"date": "2026-12-23T19:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Chelsea reportedly set a condition for Xabi Alonso to keep his job",
-"source": "FootballTransfers",
-"url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/chelsea-clear-condition-xabi-alonso-keep-his-job",
-"date": "2026-12-23T16:01+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Arsenal must 'minimise risk' to Saka - Arteta",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cmvgglgjeln3o",
-"date": "2026-12-23T15:59+00:00",
-"players": [
-12
-]
-},
-{
-"kind": "injury",
-"title": "Sunderland's Brobbey suffers 'significant' injury setback",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cv5yy3ye4z0wo",
-"date": "2026-12-23T15:53+00:00",
-"players": [
-552
-]
-},
-{
-"kind": "injury",
-"title": "Ekitike, Bradley recovery 'slower than expected' - Iraola",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cqm22yl2gp78o",
-"date": "2026-12-23T15:34+00:00",
-"players": [
-360,
-380
-]
-},
-{
-"kind": "transfer",
-"title": "Liverpool latest: Reds identify new technical director target",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-23T14:55+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Chelsea latest: James and Hato expected  to return 'after festive period'",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025497/chelsea-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-23T14:00+00:00",
-"players": [
-148
-]
-},
-{
-"kind": "injury",
-"title": "Sunderland latest: Brobbey, Xhaka set to miss key trip to Man Utd",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13375102/sunderland-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-23T13:45+00:00",
-"players": [
-544,
-552
-]
-},
-{
-"kind": "injury",
-"title": "Haaland isn't injured but needs a rest at some point, says Maresca; Semenyo is back",
-"source": "Fantasy Football Scout",
-"url": "https://www.fantasyfootballscout.co.uk/2026/12/23/fpl-gameweek-17-team-news-wednesdays-live-injury-updates",
-"date": "2026-12-23T13:35+00:00",
-"players": [
-397,
-411
-]
-},
-{
-"kind": "injury",
-"title": "Brighton: Dunk expected back in early January, Mitoma to resume training next week",
-"source": "Fantasy Football Scout",
-"url": "https://www.fantasyfootballscout.co.uk/2026/12/23/fpl-gameweek-17-team-news-wednesdays-live-injury-updates",
-"date": "2026-12-23T13:35+00:00",
-"players": [
-116,
-121
-]
 }
 ],
 "training": {}
