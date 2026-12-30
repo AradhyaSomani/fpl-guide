@@ -151,22 +151,24 @@
     return outs.map(o => { const i = ins.findIndex(p => p.pos === o.pos); return { out: o.id, in: ins.splice(i, 1)[0].id }; });
   }
 
-  /* The best 15 for one gameweek, for a Free Hit. money: what the whole squad may cost. own: { id: selling price } for the players already in the team, who cost that instead of today's price.
-     Points are traded against price at many rates to get starting squads, then the best few are improved one or two swaps at a time. seed: another squad worth starting from. Returns ids. */
-  function hit(players, g, money, own = {}, seed = []) {
-    const cost = p => own[p.id] || p.price, P = [...new Set([...pool(players, g, g + 1), ...players.filter(p => own[p.id])])].filter(p => p.st !== "u"), total = s => s.reduce((a, p) => a + cost(p), 0), starts = new Map();
+  /* The best 15 for gameweeks [from, to), picked from nothing: one gameweek for a Free Hit, several for a Wildcard. money: what the whole squad may cost.
+     own: { id: selling price } for the players already in the team, who cost that instead of today's price. keep: players who have to be in it. seed: another squad worth starting from.
+     Points are traded against price at many rates to get starting squads, then the best few are improved one or two swaps at a time. Returns ids, or null if nothing fits the money. */
+  function hit(players, from, to, money, own = {}, { keep = [], seed = [], tries = 10, chips } = {}) {
+    const cost = p => own[p.id] || p.price, S = new Map(), pts = p => { if (!S.has(p)) { let v = 0; for (let g = from; g < to; g++) v += p.x[g] * DECAY ** (g - from); S.set(p, v / (to - from)); } return S.get(p); };
+    const P = [...new Set([...pool(players, from, to), ...players.filter(p => own[p.id])])].filter(p => p.st !== "u" && !keep.includes(p)), total = s => s.reduce((a, p) => a + cost(p), 0), starts = new Map(), value = s => horizon(s, from, to, chips);
     for (let d = 1; d <= 5; d++) for (let m = 2; m <= 5; m++) { const f = 10 - d - m; if (d < MIN.DEF || f < MIN.FWD || f > NEED.FWD) continue;
-      const first = { GKP: 1, DEF: d, MID: m, FWD: f };
-      for (let r = 0; r <= 3; r += .1) {
-        const left = { ...NEED }, xi = { ...first }, club = {}, sq = [], opts = P.flatMap(p => [[p.x[g] - r * cost(p), p, 1], [.1 * p.x[g] - r * cost(p), p, 0]]).sort((a, b) => b[0] - a[0]);
-        for (const start of [1, 0]) for (const [, p, s] of opts) if (s === start && (start ? xi[p.pos] : left[p.pos]) && (club[p.team] || 0) < 3 && !sq.includes(p)) { sq.push(p); left[p.pos]--; if (start) xi[p.pos]--; club[p.team] = (club[p.team] || 0) + 1; }
+      for (let r = 0; r <= 3.1; r += .1) {
+        const rate = r > 3 ? 99 : r, left = { ...NEED }, xi = { GKP: 1, DEF: d, MID: m, FWD: f }, club = {}, sq = [], add = p => { sq.push(p); left[p.pos]--; club[p.team] = (club[p.team] || 0) + 1; }, opts = P.flatMap(p => [[pts(p) - rate * cost(p), p, 1], [.1 * pts(p) - rate * cost(p), p, 0]]).sort((a, b) => b[0] - a[0]);
+        for (const p of keep) { add(p); xi[p.pos]--; }
+        for (const start of [1, 0]) for (const [, p, s] of opts) if (s === start && left[p.pos] > 0 && (!start || xi[p.pos] > 0) && (club[p.team] || 0) < 3 && !sq.includes(p)) { add(p); if (start) xi[p.pos]--; }
         if (sq.length === 15 && total(sq) <= money + 1e-6) starts.set(sq.map(p => p.id).sort().join(), sq);
       } }
-    let best = null; const by = [...starts.values()].map(s => [lineup(s, g).value, s]).sort((a, b) => b[0] - a[0]).slice(0, 10);
-    if (seed.length === 15 && total(seed) <= money + 1e-6) by.push([lineup(seed, g).value, seed]);
+    let best = null; const by = [...starts.values()].map(s => [value(s), s]).sort((a, b) => b[0] - a[0]).slice(0, tries), lock = keep.map(p => p.id);
+    if (seed.length === 15 && total(seed) <= money + 1e-6 && keep.every(p => seed.includes(p))) by.push([value(seed), seed]);
     for (let [v, s] of by) {
       let bank = money - total(s);
-      for (let k = 0; k < 30; k++) { const m = moves(s, bank, players, g, g + 1, { pool: P, sell: own, own }), t = [m.one[0], m.two[0]].filter(Boolean).sort((a, b) => b.gain - a.gain)[0]; if (!t) break; s = m.apply(t.moves); bank = t.bank; v += t.gain; }
+      for (let k = 0; k < 30; k++) { const m = moves(s, bank, players, from, to, { pool: P, sell: own, own, lock, chips }), t = [m.one[0], m.two[0]].filter(Boolean).sort((a, b) => b.gain - a.gain)[0]; if (!t) break; s = m.apply(t.moves); bank = t.bank; v += t.gain; }
       if (!best || v > best[0]) best = [v, s];
     }
     return best ? best[1].map(p => p.id) : null;
