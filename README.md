@@ -1,97 +1,174 @@
 # FPL Guide
 
-Predicted points for every Fantasy Premier League player, the best XI for each gameweek, and a transfer planner for your own team. The predictions come from a model trained on every season since 2022-23, and they update every day.
+A Fantasy Premier League site with its own machine learning model. It predicts points for every player over the next eight gameweeks, finds the best squad those predictions allow, and plans transfers, captains and chips for any FPL team. It also follows your points and rank live while matches are on.
 
 **Live site: [fpl-guide.vercel.app](https://fpl-guide.vercel.app)**. It's free, and you only need an account for leagues or to open your plans on another device.
 
-![Best XI for gameweek 17, with captain picks](docs/best-xi.png)
+![Best XI for gameweek 19, with captain picks](docs/best-xi.png)
+
+## At a glance
+
+- **Better picks than FPL's own forecast.** This season, the model's top 15 picks each gameweek have averaged 5.00 points, against 4.25 for FPL's forecast.
+- **124,000 rows of training data**, one for each player in each match since 2022-23. The model trains again from scratch every day.
+- **12 models in one prediction:** ten LightGBM models and two Poisson regressions, using about 100 inputs.
+- **An exact optimiser** picks the best legal squad, and a fast version of it runs in the browser for your own budget.
+- **Live points checked against FPL:** exact for all 262 past team scores tested, including bonus, automatic subs and chips.
+- **No framework and no build step.** The site is plain HTML, CSS and JavaScript with a small set of serverless functions.
 
 ## What you can do
 
 - **Best XI:** see the strongest squad £100m can buy for each gameweek, plus captain picks, cheap picks and a wildcard squad. When a star costs too much to make it, you can see the best team with them in it.
-- **My team:** enter any FPL team ID to load that squad, get transfer suggestions, and plan subs, captains, transfers and chips for the next six gameweeks. See the best 11 of your 15 and the subs that gain points. Save the transfers you've made on FPL so your squad matches, and reverse them if you change your mind. **Transfers available** lists everyone you can afford, with the points each one would add. If you can't afford someone, the site suggests a second transfer that frees up the money and can plan both. On a Free Hit or Wildcard, start from the model's best squad for your own budget or from your own 15, then change anyone you like, or remove all 15 and pick from an empty pitch. Past gameweeks show the points, captains, chips and transfers you made.
-- **Live:** scores, your points and your rank while matches are on, updated every 30 seconds with bonus as it stands and automatic subs. A feed shows each goal, assist, card and bonus change, and what it does for you against teams around your rank. You also get the points you need for a green arrow, the players helping and hurting you, every player's points in each match, and live mini-league tables where you can open any rival's team. My team shows the live points too.
-- **Friends league:** create a league, share the link, and predict scores and goalscorers for points. You can be in up to 10 leagues and switch between them, and one set of predictions counts in all of them. No money is involved.
-- **Matches:** expected goals and win, draw and loss chances for every fixture.
-- **Players:** search and sort everyone by predicted points, xG, xA, clean sheets, defensive points and more. Tap any player, anywhere on the site, for their season stats, the next eight fixtures and the model's prediction for each.
-- **News:** daily injuries, transfers and Premier League headlines.
+- **My team:** enter any FPL team ID to load that squad, then plan subs, captains, transfers and chips for the next six gameweeks.
+  - **Transfers:** get suggestions ranked by the points they add, or let the site plan every week for you. If you can't afford a player, it finds a second transfer that pays for them.
+  - **Best 11:** see which 11 of your 15 to start, and which subs gain points.
+  - **Free Hit and Wildcard:** start from the model's best squad for your real budget or from your own 15. You can also remove everyone, pick the players you want and let the model fill the rest.
+  - **Past gameweeks:** look back at your points, captains, chips and transfers.
+- **Live:** follow scores, your points and your rank, updated every 30 seconds with bonus as it stands and automatic subs. A feed shows what each goal, assist, card and bonus change does for you against teams around your rank. Mini-league tables are live too, and you can open any rival's team.
+- **Friends league:** create a league, share the link, and predict scores and goalscorers for points. No money is involved.
+- **Matches:** see expected goals and the win, draw and loss chances for every fixture.
+- **Players:** search and sort everyone by predicted points, xG, xA, clean sheets, defensive points and more. Tap a player for their season stats, fixtures and the prediction for each match.
+- **News:** read the day's injuries, transfers and Premier League headlines.
 
-![Planner with suggested transfers](docs/planner.png)
+![My team, with six gameweeks of predictions and suggested transfers](docs/planner.png)
 
 ## How accurate is it?
 
-Every past gameweek was predicted using only what was known before its deadline. The table covers gameweeks 2 to 16 of 2026-27. The test repeats by itself after each finished gameweek, and the site's Accuracy tab always has the newest numbers.
+Each past gameweek was predicted using only what was known before its deadline. This covers gameweeks 2 to 17 of 2026-27 and 2 to 38 of 2025-26.
 
 | | This model | FPL's own forecast | Recent form |
 |---|---|---|---|
-| Average points of its top 15 picks, 2026-27 so far | **5.01** | 4.27 | 4.18 |
-| Average points of its top 15 picks, 2025-26 | **5.04** | not available | 4.03 |
-| Average miss per regular starter, 2026-27 so far | **2.34** | 2.62 | 2.54 |
+| Average points of its top 15 picks, 2026-27 so far | **5.00** | 4.25 | 4.21 |
+| Average points of its top 15 picks, 2025-26 | **5.01** | not available | 4.03 |
+| Average miss per regular starter, 2026-27 so far | **2.33** | 2.59 | 2.52 |
 | Average miss per regular starter, 2025-26 | **2.32** | not available | 2.51 |
+| Rank correlation for regular starters, 2026-27 so far | **0.30** | 0.21 | 0.15 |
+| Rank correlation for regular starters, 2025-26 | **0.32** | not available | 0.14 |
 
-For the average miss, lower is better. FPL's old forecasts for 2025-26 weren't saved properly, so they can't be compared.
+For the average miss, lower is better. Rank correlation measures how well each forecast put players in the right order, where 0 is guessing and 1 is perfect. The regular starter rows use about 8,300 predictions. FPL's old forecasts for 2025-26 weren't saved properly, so they can't be compared.
 
-Two things to keep in mind. A single player's score in one week is mostly luck, so expect misses of about two points either way. The model was also improved using these same two seasons, so future results may be slightly worse than the table.
+The test repeats by itself after every finished gameweek, and the site's Accuracy tab has the newest numbers. Two things to keep in mind:
+
+- One player's score in one week is mostly luck, so expect misses of about two points either way.
+- The model was improved using these same two seasons, so future results may be slightly worse than the table.
 
 ## How the model works
 
-The model is trained again from scratch every day on all matches played so far, so each gameweek's results count towards the next one's predictions.
+### 1. Team goals
 
-1. **Team goals.** A Poisson regression rates each side's attack and defence, with home advantage. Recent matches count more, and it learns from a mix of xG and actual goals.
-2. **Player parts.** Separate models predict minutes, goals, assists, chances created, saves, bonus, cards and defensive points for each player. Most use LightGBM. Clean sheets and goals conceded come from the team goals model.
-3. **Points, two ways.** One prediction adds those parts up using FPL's scoring rules. A second model predicts points directly. The final number is the average of the two.
-4. **Availability.** FPL's injury and suspension flags, including expected return dates, lower the prediction for players who may miss out. If a headline says a player missed training since the club's last match and FPL shows no flag, the model takes 75% as the chance of being available. That is a fixed rule, because no archive says who trained in past seasons.
-5. **Best squads.** An integer programme picks the 15 players, XI and captain with the most predicted points within the budget and FPL's squad rules.
+A ridge Poisson regression rates each club's attack and defence and adds home advantage. It learns from a mix of 75% expected goals and 25% actual goals, because xG is the steadier signal. A match counts half as much after 20 gameweeks. Promoted clubs start from a level learned from earlier promoted clubs, until they have enough matches of their own.
 
-Minutes in the Champions League, Europa League, Conference League, FA Cup and EFL Cup help to predict who starts and for how long. Pre-season minutes do the same for gameweek 1. Goals and xG in those matches, and tiredness after a midweek match, were tested too. They didn't make the predictions better in both seasons, so they are left out.
+This gives the expected goals for both sides of every fixture, and from those the clean sheet, win, draw and loss chances.
 
-## How the live rank works
+### 2. Player predictions
 
-The site shows FPL's own rank whenever FPL has counted the same points for you as the site has. When it hasn't, for example because an automatic sub is still to come, the site estimates your rank. It scores 320 real teams from the top to the bottom of the overall table with the points, bonus and automatic subs as they stand, then works out how many teams are ahead of you. Compared with FPL's own rank for 80 other teams, the typical miss was 1 to 6%, and larger inside the top few hundred.
+Each part of a player's score has its own model:
 
-The teams in that sample closest to your rank also give the points to beat, the popular captains and what each player is worth to you.
+| Prediction | Model |
+|---|---|
+| Chance of playing, and of playing 60 minutes | Two LightGBM classifiers |
+| Minutes on the pitch | LightGBM |
+| Expected goals and assists | Two LightGBM models with a Tweedie loss, which suits numbers that are mostly zero |
+| Chances created | LightGBM with a Poisson loss |
+| Defensive points | LightGBM classifier that starts from how often each position is earning them this season |
+| Bonus and cards | Two LightGBM models |
+| Saves | Poisson regression, because there are too few goalkeepers for trees to beat a simple formula |
 
-## Run it on your computer
+The inputs include short and long-term form, per-90 rates, shots, touches in the box, penalty and corner duties, price, ownership, days of rest and which team-mates are out. Per-90 rates are pulled towards the average for the position until a player has enough minutes. Minutes in European and domestic cups help to predict who starts and for how long, and pre-season minutes do the same for gameweek 1.
 
-You need [Node.js](https://nodejs.org) 18 or newer. There is nothing to install or build.
+Each side's player xG is then scaled towards what the team goals model expects, so the two agree.
 
-```bash
-git clone https://github.com/AradhyaSomani/fpl-guide.git
-cd fpl-guide
-node serve.mjs
-```
+### 3. Points, predicted two ways
 
-Then open http://localhost:4567.
+One prediction adds the parts up using FPL's scoring rules. A separate LightGBM model predicts points directly. The final number is the average of the two. On its own, the direct model picked better this season but worse last season, so the average is the steadier choice.
 
-### Retrain the model
+### 4. Availability
 
-This downloads the latest data, trains the models and writes new predictions into `site/`. Use Python 3.13. On a Mac, LightGBM also needs `brew install libomp`.
+FPL's injury and suspension flags, including expected return dates, lower the prediction for players who may miss out. The daily job also reads headlines for players who missed training. If FPL shows no flag for them yet, the model takes 75% as their chance of being available. That is a fixed rule, because no archive says who trained in past seasons.
 
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-bash refresh.sh
-```
+### 5. Best squads
 
-The accuracy test above also runs here when a gameweek has finished since the last one, which adds about 5 minutes. If you change the model, run `RETEST=1 bash refresh.sh` to repeat it straight away. Keep a change only if it helps in both seasons.
+An integer programme chooses the 15 players, the XI and the captain together, within the budget, the position limits and three players per club. For a wildcard it does this over six gameweeks at once.
+
+Your own team needs an answer straight away, so a faster search runs in the browser. It builds squads at many trade-offs between points and price, then improves the best ones by swapping one or two players at a time. Over 72 test cases it averaged 0.01 points short of the exact answer, was never more than 0.34 short, and took about a tenth of a second.
+
+![Haaland's player card, with the prediction for each fixture ahead](docs/player.png)
+
+### What didn't make it
+
+As a rule, a change stays only if it improves the predictions in both 2025-26 and 2026-27. These were built, tested and left out:
+
+- Random forests and XGBoost in place of LightGBM
+- A separate model for each position
+- Goals and xG from cup matches, and tiredness after a midweek match
+- Bookmakers' odds, where the gain was too small and free prices come too late
+- Special treatment for top forwards
+- More tuning of the settings, which gained no more than changing the random seed did
+
+## How live points and rank work
+
+The site works out bonus, automatic subs, captaincy and chips itself, using FPL's rules. Checked against finished gameweeks, bonus was right in all 160 matches, and points were exact for all 262 team scores.
+
+The rank shown is FPL's own whenever FPL has counted the same points for you as the site has. When it hasn't, for example because an automatic sub is still to come, the site estimates it. It scores 320 real teams from the top to the bottom of the overall table and works out how many teams are ahead of you. Compared with FPL's own rank for 80 other teams, the typical miss was 1 to 6%, and larger inside the top few hundred.
+
+Teams from that sample near your rank also give the points to beat, the popular captains and what each player is worth to you.
 
 ## How it's built
 
+```mermaid
+flowchart TB
+    subgraph data [Public data]
+        direction LR
+        A[FPL player and match data] ~~~ B[Cup and European minutes] ~~~ C[News and injury flags]
+    end
+    subgraph job [Daily job on GitHub Actions]
+        direction LR
+        D[Check the data] --> E[Team goals model] --> F[Player models] --> G[Squad optimiser]
+        F --> H[Accuracy test]
+    end
+    subgraph web [Website on Vercel]
+        direction LR
+        J[Serverless functions] --> K[Pages and planner in the browser]
+    end
+    data --> job
+    job -- predictions as JSON --> web
+    L[Official FPL API] --> web
+    web <--> M[(Supabase: accounts, plans, leagues)]
+```
+
+| Layer | Technology |
+|---|---|
+| Model | Python, pandas, NumPy, SciPy, scikit-learn, LightGBM |
+| Optimiser | PuLP with the CBC solver, plus a JavaScript search for the browser |
+| Website | HTML, CSS and JavaScript, with light and dark mode |
+| Server | Eight Node.js functions on Vercel |
+| Accounts and leagues | Supabase: PostgreSQL, and sign-in with Google or email |
+| Automation | GitHub Actions, every day |
+
+### Reliability
+
+- **Damaged data never goes live.** The daily job checks what comes in and what goes out: missing minutes or xG, impossible prices, unlikely scores, or a sudden loss of players. If something looks wrong, it stops and yesterday's predictions stay up.
+- **Busy match days are planned for.** Visitors asking for the same thing share one request to FPL. Refused requests are tried again after a growing pause, and requests stop briefly when FPL is down.
+- **Plans survive.** They save in the browser without an account, or to your account if you sign in. Every saved plan is checked again when it loads.
+
+### Security and fair play
+
+- **Private by default.** Row-level security means only you can read or change your saved plan. League data can only be reached through database functions that check who is asking.
+- **No late picks.** The database records when each league prediction was saved. A prediction saved after kick-off scores nothing, and friends can't see yours until the match starts.
+- **No outside scripts.** A strict content security policy only lets the site's own code run. Fonts and libraries are served from the site itself, and there is no analytics or ad tracking.
+
+### Project structure
+
 | Path | What it does |
 |---|---|
-| `engine/` | Python: downloads the data, trains the models, picks the best squads and collects the news |
-| `site/` | The website, in plain HTML, CSS and JavaScript with no framework |
-| `site/api/` | Small Vercel functions that look up teams, past gameweeks, match results and live points from FPL. If FPL refuses one, the page asks again through `spare.js` |
-| `schema.sql` | Supabase database for accounts, saved plans and friends leagues |
-| `refresh.sh` | Runs the whole update |
-| `.github/workflows/daily.yml` | Runs `refresh.sh` every day on GitHub Actions and commits the new data |
-
-Each push goes live on Vercel. If a download is damaged or incomplete, the update refuses to save it and the site keeps the previous day's predictions.
-
-### Host your own copy
-
-1. Fork the repo and import it into Vercel with **Root Directory** set to `site`.
-2. For sign-in and leagues, create a Supabase project, run `schema.sql` in its SQL editor, and put your project URL and publishable key in `site/config.js`. To go without them, leave both values empty.
+| `engine/data.py` | Downloads and joins the data, keeping only what was known before each deadline |
+| `engine/goals.py` | Team goals model |
+| `engine/points.py` | Player models and inputs |
+| `engine/solver.py` | Exact squad optimiser |
+| `engine/evaluate.py` | Accuracy test on past gameweeks |
+| `engine/news.py` | Headlines, training news and injury changes |
+| `site/` | The website, including the planner, live scoring and league rules |
+| `site/api/` | Functions that fetch teams, results and live points from FPL |
+| `schema.sql` | Database tables, access rules and league functions |
 
 ## Credits
 
