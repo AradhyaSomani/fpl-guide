@@ -139,13 +139,14 @@ def finish(P):
     P["depth"] = P.groupby(["match", "team", "pos"]).minutes_e3.rank(ascending=False, method="first")
     P["r_val"] = P.groupby(["match", "team", "pos"]).value.rank(ascending=False, method="first")
     return P
+CROWD = ["tin", "tout", "tnet"]      # what FPL managers are doing with the player this week. It helps with the next gameweek, not with later ones
 FX = ["pos_i","home","xgf","xga","cs_p","value","val_x","lown","gw","depth","r_val"]
 
 THREADS = 2
 def booster(obj, n, **k): return dict(objective=obj, n_estimators=n, learning_rate=.03, num_leaves=k.pop("leaves", 15), min_child_samples=80, subsample=.8, subsample_freq=1, colsample_bytree=.6, reg_lambda=5, verbose=-1, num_threads=THREADS, seed=7, **k)
 
 class PointsModel:
-    def __init__(self, feats): self.f = feats + FX
+    def __init__(self, feats, crowd=True): self.f = feats + FX + (CROWD if crowd else [])
     def fit(self, D, first=False):
         """first: also learn who plays in gameweek 1, where minutes in all matches, pre-season included, say more than last season's league minutes."""
         D = D[D.minutes.notna() & D.xgf.notna()]; Y = D[D.minutes > 0]; f = self.f; m = self.m = {}

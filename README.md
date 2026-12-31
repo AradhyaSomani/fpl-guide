@@ -8,9 +8,9 @@ A Fantasy Premier League site with its own machine learning model. It predicts p
 
 ## At a glance
 
-- **Better picks than FPL's own forecast.** This season, the model's top 15 picks each gameweek have averaged 5.00 points, against 4.25 for FPL's forecast.
-- **124,000 rows of training data**, one for each player in each match since 2022-23. The model trains again from scratch every day.
-- **12 models in one prediction:** ten LightGBM models and two Poisson regressions, using about 100 inputs.
+- **Better picks than FPL's own forecast.** This season, the model's top 15 picks each gameweek have averaged 5.23 points, against 4.25 for FPL's forecast.
+- **125,000 rows of training data**, one for each player in each match since 2022-23. The model trains again from scratch every day.
+- **13 models in one prediction:** eleven LightGBM models and two Poisson regressions, using about 100 inputs.
 - **An exact optimiser** picks the best legal squad, and a fast version of it runs in the browser for your own budget.
 - **Live points checked against FPL:** exact for all 262 past team scores tested, including bonus, automatic subs and chips.
 - **No framework and no build step.** The site is plain HTML, CSS and JavaScript with a small set of serverless functions.
@@ -33,18 +33,18 @@ A Fantasy Premier League site with its own machine learning model. It predicts p
 
 ## How accurate is it?
 
-Each past gameweek was predicted using only what was known before its deadline. This covers gameweeks 2 to 17 of 2026-27 and 2 to 38 of 2025-26.
+Each past gameweek was predicted using only what was known before its deadline. This covers gameweeks 2 to 18 of 2026-27 and 2 to 38 of 2025-26.
 
 | | This model | FPL's own forecast | Recent form |
 |---|---|---|---|
-| Average points of its top 15 picks, 2026-27 so far | **5.00** | 4.25 | 4.21 |
-| Average points of its top 15 picks, 2025-26 | **5.01** | not available | 4.03 |
-| Average miss per regular starter, 2026-27 so far | **2.33** | 2.59 | 2.52 |
+| Average points of its top 15 picks, 2026-27 so far | **5.23** | 4.25 | 4.20 |
+| Average points of its top 15 picks, 2025-26 | **5.02** | not available | 4.03 |
+| Average miss per regular starter, 2026-27 so far | **2.33** | 2.60 | 2.53 |
 | Average miss per regular starter, 2025-26 | **2.32** | not available | 2.51 |
-| Rank correlation for regular starters, 2026-27 so far | **0.30** | 0.21 | 0.15 |
-| Rank correlation for regular starters, 2025-26 | **0.32** | not available | 0.14 |
+| Rank correlation for regular starters, 2026-27 so far | **0.30** | 0.20 | 0.15 |
+| Rank correlation for regular starters, 2025-26 | **0.33** | not available | 0.14 |
 
-For the average miss, lower is better. Rank correlation measures how well each forecast put players in the right order, where 0 is guessing and 1 is perfect. The regular starter rows use about 8,300 predictions. FPL's old forecasts for 2025-26 weren't saved properly, so they can't be compared.
+For the average miss, lower is better. Rank correlation measures how well each forecast put players in the right order, where 0 is guessing and 1 is perfect. The regular starter rows use about 8,400 predictions. FPL's old forecasts for 2025-26 weren't saved properly, so they can't be compared.
 
 The test repeats by itself after every finished gameweek, and the site's Accuracy tab has the newest numbers. Two things to keep in mind:
 
@@ -73,19 +73,25 @@ Each part of a player's score has its own model:
 | Bonus and cards | Two LightGBM models |
 | Saves | Poisson regression, because there are too few goalkeepers for trees to beat a simple formula |
 
-The inputs include short and long-term form, per-90 rates, shots, touches in the box, penalty and corner duties, price, ownership, days of rest and which team-mates are out. Per-90 rates are pulled towards the average for the position until a player has enough minutes. Minutes in European and domestic cups help to predict who starts and for how long, and pre-season minutes do the same for gameweek 1.
+The inputs include short and long-term form, per-90 rates, shots, touches in the box, penalty and corner duties, price, ownership, days of rest, which team-mates are out, and which players FPL managers are buying and selling that week. Per-90 rates are pulled towards the average for the position until a player has enough minutes. Minutes in European and domestic cups help to predict who starts and for how long, and pre-season minutes do the same for gameweek 1.
 
 Each side's player xG is then scaled towards what the team goals model expects, so the two agree.
 
 ### 3. Points, predicted two ways
 
-One prediction adds the parts up using FPL's scoring rules. A separate LightGBM model predicts points directly. The final number is the average of the two. On its own, the direct model picked better this season but worse last season, so the average is the steadier choice.
+One prediction adds the parts up using FPL's scoring rules. A separate LightGBM model predicts points directly. The final number is the average of the two. On its own, adding up the parts picked slightly better last season but clearly worse this season, so the average is the steadier choice.
 
 ### 4. Availability
 
 FPL's injury and suspension flags, including expected return dates, lower the prediction for players who may miss out. The daily job also reads headlines for players who missed training. If FPL shows no flag for them yet, the model takes 75% as their chance of being available. That is a fixed rule, because no archive says who trained in past seasons.
 
-### 5. Best squads
+### 5. Later gameweeks
+
+Form says who plays next, but it says less about who still plays a month later. Regulars get injured or lose their place, and others get in. So the chance of playing moves towards the average with each gameweek ahead, by an amount measured on forecasts made in three seasons. Without this step, predictions for regular starters three to six gameweeks ahead were 5 to 18% too high. With it, they were within 7%, tested on seasons it wasn't fitted on.
+
+Injured players need the opposite: most of them come back. When FPL gives no return date, another LightGBM model predicts how likely the player is to be back one to seven gameweeks later, learned from what happened to every player since 2023-24.
+
+### 6. Best squads
 
 An integer programme chooses the 15 players, the XI and the captain together, within the budget, the position limits and three players per club. For a wildcard it does this over six gameweeks at once.
 
@@ -102,6 +108,7 @@ As a rule, a change stays only if it improves the predictions in both 2025-26 an
 - Goals and xG from cup matches, and tiredness after a midweek match
 - Bookmakers' odds, where the gain was too small and free prices come too late
 - Special treatment for top forwards
+- How much each opponent gives away to each position, and recent price changes
 - More tuning of the settings, which gained no more than changing the random seed did
 
 ## How live points and rank work

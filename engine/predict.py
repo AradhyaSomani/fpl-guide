@@ -1,6 +1,7 @@
 """Train on everything up to now, predict the next gameweeks, and write site/data.json."""
 import argparse, datetime as dt, json, os, re
-import numpy as np, pandas as pd
+import lightgbm as lgb, numpy as np, pandas as pd
+from scipy.special import expit, logit
 from scipy.stats import poisson
 import data, points, solver
 from goals import GoalsModel
@@ -14,6 +15,25 @@ def return_date(news, today):
     d = dt.datetime.strptime(f"{m[1]} {m[2]} {today.year}", "%d %b %Y")
     if d.date() < today - dt.timedelta(days=60): d = d.replace(year=today.year + 1)
     return pd.Timestamp(d, tz="UTC")
+
+FADE = [(-.07, .86), (-.16, .76), (-.17, .70), (-.20, .66), (-.22, .66), (-.23, .64), (-.23, .62)]
+def comeback(train, live, gw):
+    """How likely a player who is out or doubtful now is to play one to seven gameweeks later, learned from every player since 2023-24.
+    Each past row is paired with two random later gameweeks, and only with ones already played. No row in a later gameweek counts as not playing."""
+    skip = {"home", "xgf", "xga", "cs_p", "gw"}; cols = [c for c in live["cols"] if c not in skip] + ["peak", "av_l1", "av_l3", "out_pos", "depth_av", "rival", "avail", "step"]
+    one = lambda d: d.drop_duplicates(["season", "gw", "code"]); mins = train.groupby(["season", "gw", "code"]).minutes.sum(); last = train.groupby("season").gw.max(); rng = np.random.default_rng(3)
+    H = one(train[train.t >= 100]); draw = np.array([rng.permutation(np.arange(1, HORIZON))[:2] for _ in range(len(H))]); T = pd.concat([H.assign(step=draw[:, i]) for i in (0, 1)]); T["to"] = T.gw + T.step; T = T[T.to <= T.season.map(last)]
+    y = mins.reindex(pd.MultiIndex.from_arrays([T.season, T.to, T.code])).fillna(0).to_numpy() > 0; now = live["rows"].t.iloc[0]
+    m = lgb.LGBMClassifier(**points.booster("binary", 300)).fit(T[cols], y, sample_weight=.75 ** (now // 100 - T.t // 100)); X = one(live["rows"])
+    return pd.concat([pd.Series(m.predict_proba(X.assign(step=k)[cols])[:, 1], pd.MultiIndex.from_product([X.code, [gw + k]])) for k in range(1, HORIZON)])
+
+def fade(R, avail, gw, back=None):
+    """The chance of playing two to eight gameweeks from now. Form says who plays next, but regulars get injured or dropped later on, and others get in.
+    FADE holds a and b in logit(later) = a + b x logit(next), one pair for each week ahead, fitted on forecasts made in 2024-25, 2025-26 and 2026-27. All parts of the forecast follow the chance of playing."""
+    step = (R.gw - gw).to_numpy(); av = np.asarray(avail, float); base = (R.p_play / np.clip(av, 1e-6, None)).clip(0, 1).to_numpy(); go = (step > 0) & (av > 0) & (base > 0)
+    a, b = np.array([(0, 1)] + FADE)[np.clip(step, 0, len(FADE))].T; new = expit(a + b * logit(base.clip(.003, .997))); k = np.where(go, new / base.clip(1e-6), 1)
+    if back is not None: known = back.reindex(pd.MultiIndex.from_arrays([R.code, R.gw])).to_numpy(); k = np.where((step > 0) & ~np.isnan(known) & (R.p_play > .02), known / R.p_play.clip(lower=.02), k)
+    cols = ["p_play", "p60", "xmins", "xg", "xa", "cs", "saves", "xbonus", "p_dc", "chances", "pts_built", "pts_direct", "xpts"]; R[cols] = R[cols].mul(k, axis=0); return R
 
 def avail_for(row, step, kickoff, back):
     if row.status == "u": return 0.0
@@ -34,10 +54,10 @@ def build(D, today, news=None):
     M, gw = D["matches"], D["next_gw"]; S = data.LIVE; hist = points.add_team(points.add_targets(D["players"]), M)
     s = data.freshen(D["snaps"][max(D["done"])]); pl = D["live_players"].set_index("player_id")
     cur = s[(s.status != "u") & s.id.isin(pl.index)].copy()
-    cur["code"] = cur.id.map(pl.player_code); cur["pos"] = cur.id.map(pl.position).map(data.POS); cur["team"] = cur.id.map(pl.team_code); cur["avail"] = data.availability(cur); cur = cur.join(data.takers(cur))
+    cur["code"] = cur.id.map(pl.player_code); cur["pos"] = cur.id.map(pl.position).map(data.POS); cur["team"] = cur.id.map(pl.team_code); cur["avail"] = data.availability(cur); cur = cur.join(data.takers(cur)).join(data.crowd(s))
     D["training"], missed = training(D, cur, news, pd.Timestamp.now(tz="UTC")); cur.loc[missed, "avail"] = .75
     goals = GoalsModel().fit(M, S, gw); F = M[(M.season == S) & M.gw.between(gw, min(38, gw + HORIZON - 1))].copy(); F["ph"], F["pa"] = goals.predict(F)
-    now = pd.DataFrame(dict(season=S, gw=gw, match="next", kickoff=F.kickoff.min(), code=cur.code, name=cur.web_name, pos=cur.pos, team=cur.team, opp=0, home=0, value=cur.now_cost, own=cur.selected_by_percent, avail=cur.avail, pen=cur.pen, corner=cur.corner))
+    now = pd.DataFrame(dict(season=S, gw=gw, match="next", kickoff=F.kickoff.min(), code=cur.code, name=cur.web_name, pos=cur.pos, team=cur.team, opp=0, home=0, value=cur.now_cost, own=cur.selected_by_percent, avail=cur.avail, pen=cur.pen, corner=cur.corner, **{c: cur[c] for c in points.CROWD}))
     now["t"] = hist[hist.season == S].t.iloc[0] // 100 * 100 + gw
     H, f = points.history(pd.concat([hist, now], ignore_index=True)); H = H.join(points.other_minutes(H, D["other"]), on=["code", "t"]); L = points.tables(hist)
     train = points.finish(points.add_tables(points.gaps(H[H.match != "next"], M, D["other"]), L)); live = H[H.match == "next"]; model = points.PointsModel(f).fit(train, first=gw == 1)
@@ -50,7 +70,12 @@ def build(D, today, news=None):
     X["av_l1"] = np.where(late, a.shift(1, axis=1).stack().reindex(k).to_numpy(), X.av_l1); X["av_l3"] = np.where(late, a.shift(1, axis=1).T.rolling(3, min_periods=1).mean().T.stack().reindex(k).to_numpy(), X.av_l3)
     X = points.finish(points.add_tables(X, L)); X["gw"] = X.gw.astype(int); X = points.gaps(X, M, D["other"])
     X.loc[X.gw > gw, points.CUPS + ["load7", "load14"]] = np.nan      # cup minutes before a later gameweek aren't known yet
-    return model.predict(X), F, goals, cur, gw, len(train)
+    # the week's transfers say something about the next gameweek only, so a second model without them does the later ones
+    late = X.gw > gw; R = pd.concat([model.predict(X[~late]), points.PointsModel(f, crowd=False).fit(train).predict(X[late])]) if late.any() else model.predict(X)
+    # out or doubtful now, and FPL gives no return date: how players like that came back before
+    first = X[X.gw == X.groupby("code").gw.transform("min")].assign(gw=gw); hurt = [c for c, v in info.avail.items() if v < 1 and back[c] is None and info.status[c] in "di"]
+    first["avail"] = first.code.map(info.avail); soon = comeback(train, dict(rows=first[first.code.isin(hurt)], cols=f + points.FX), gw) if hurt else None
+    return fade(R, X.avail.reindex(R.index), gw, soon), F, goals, cur, gw, len(train)
 
 def outcome(h, a, n=11):
     p = np.outer(poisson.pmf(range(n), h), poisson.pmf(range(n), a))     # chance of home win, draw, away win

@@ -134,7 +134,7 @@ def freshen(s):
     s = s.copy(); m = s.id.isin(e.index); k = s.id[m]
     s["news"] = s.news.astype(object)
     s.loc[m, "status"] = k.map(e.status); s.loc[m, "news"] = k.map(e.news.replace("", np.nan)); s.loc[m, "now_cost"] = k.map(e.now_cost) / 10
-    for c in ORDER: s.loc[m, c] = k.map(pd.to_numeric(e[c]))
+    for c in ORDER + ["transfers_in_event", "transfers_out_event"]: s.loc[m, c] = k.map(pd.to_numeric(e[c]))
     s.loc[m, "chance_of_playing_next_round"] = k.map(pd.to_numeric(e.chance_of_playing_next_round)); s.loc[m, "selected_by_percent"] = k.map(pd.to_numeric(e.selected_by_percent))
     print("flags and prices taken live from FPL for", int(m.sum()), "players"); return s
 
@@ -182,6 +182,26 @@ def others(root):
     G = pd.concat(games).dropna(subset=["team"]).drop_duplicates(["match_id", "team"]).astype({"team": int}); X = pd.concat(mins); X = X[X.code.notna() & (X.minutes > 0)].drop_duplicates(["match_id", "code"]).astype({"code": int})
     return dict(games=G.assign(known=G.fin & G.match_id.isin(X.match_id)).reset_index(drop=True), minutes=X.reset_index(drop=True))
 
+def crowd(x):
+    """Each player's share of all the transfers FPL managers have made for the next gameweek, in and out. Many know about injuries, rests and form before the numbers show it.
+    Shares, because the count depends on how long before the deadline it is taken. Blank in the first hours after a deadline, when it is too small to mean anything."""
+    i, o = (pd.to_numeric(x[c], errors="coerce").fillna(0) for c in ("transfers_in_event", "transfers_out_event")); a, b = i.sum(), o.sum(); ok = min(a, b) > 2e5
+    return pd.DataFrame(dict(tin=np.log1p(1000 * i / a), tout=np.log1p(1000 * o / b), tnet=1000 * (i / a - o / b)) if ok else dict(tin=np.nan, tout=np.nan, tnet=np.nan), index=x.index)
+
+def crowds(root):
+    """The same for every past gameweek: the archive's weekly counts, and since 2025-26 the last count saved before the deadline. Nothing for gameweek 1, which has no transfers."""
+    out = []
+    for s in PAST:
+        if s in OTHER_DIRS: continue
+        d = f"{CACHE}/{s}"; r = pd.read_csv(f"{d}/players_raw.csv", low_memory=False); g = pd.read_csv(f"{d}/merged_gw.csv", low_memory=False).drop_duplicates(["GW", "element"]).rename(columns=dict(transfers_in="transfers_in_event", transfers_out="transfers_out_event"))
+        out += [pd.DataFrame(dict(season=s, gw=w, code=x.element.map(dict(zip(r.id, r.code))))).join(crowd(x)) for w, x in g[g.GW > 1].groupby("GW")]
+    for s, d in OTHER_DIRS.items():
+        r = root.replace(LIVE_DIR, d); pl = pd.read_csv(f"{r}/players.csv"); code = dict(zip(pl.player_id, pl.player_code))
+        for w in range(1, 38):
+            f = f"{r}/By Gameweek/GW{w}/player_gameweek_stats.csv"; x = pd.read_csv(f) if os.path.exists(f) else []
+            if len(x): out.append(pd.DataFrame(dict(season=s, gw=w + 1, code=x.id.map(code))).join(crowd(x)))
+    return pd.concat(out).dropna().drop_duplicates(["season", "gw", "code"])
+
 def load(fresh_live=False):
     root = download(fresh_live)
     P, M, T = map(list, zip(*[past_season(s) for s in PAST]))
@@ -198,7 +218,7 @@ def load(fresh_live=False):
     xg = P[has].groupby(["match", "home"]).expected_goals.sum().unstack()
     M["hxg"] = M.match.map(xg[1]); M["axg"] = M.match.map(xg[0])
     fin = M.finished.astype(str).str.lower().eq("true"); M["finished"] = fin & M.hg.notna()
-    P = P.merge(flags(root), on=["season", "gw", "code"], how="left")
+    P = P.merge(flags(root), on=["season", "gw", "code"], how="left").merge(crowds(root), on=["season", "gw", "code"], how="left")
     P = P.merge(match_stats(root, M), on=["match", "code"], how="left"); known = P.season.isin(list(STAT_DIRS))
     P["actions"] = P.cbit + P.rec * (P.pos != "DEF")                # what FPL counts: defenders get no credit for recoveries
     for c in STATS: P.loc[known & P[c].isna(), c] = 0.0
