@@ -1,7 +1,653 @@
 {
-"updated": "2026-12-30T17:14+00:00",
+"updated": "2026-12-31T16:33+00:00",
 "errors": [],
 "items": [
+{
+"kind": "injury",
+"title": "Tyrone Mings (AVL): Suspended until 16 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+33
+]
+},
+{
+"kind": "injury",
+"title": "Alysson Edward Franco da Rocha dos Santos (AVL): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+52
+]
+},
+{
+"kind": "injury",
+"title": "James Hill (BOU): Head injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+60
+]
+},
+{
+"kind": "injury",
+"title": "Adrien Truffert (BOU): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+61
+]
+},
+{
+"kind": "injury",
+"title": "Kaye Furo (BRE): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+107
+]
+},
+{
+"kind": "injury",
+"title": "Danny Welbeck (CHE): Unspecified injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+136
+]
+},
+{
+"kind": "injury",
+"title": "João Pedro Junqueira de Jesus (CHE): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+165
+]
+},
+{
+"kind": "injury",
+"title": "Daichi Kamada (CRY): Suspended until 6 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+214
+]
+},
+{
+"kind": "injury",
+"title": "Lewie Coyle (HUL): Concussion - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+280
+]
+},
+{
+"kind": "injury",
+"title": "Nobel Mendy (HUL): Hamstring injury - Expected back 31 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+586
+]
+},
+{
+"kind": "injury",
+"title": "Milos Kerkez (LIV): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+358
+]
+},
+{
+"kind": "injury",
+"title": "Victor Munoz (LIV): Illness - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+377
+]
+},
+{
+"kind": "injury",
+"title": "Bradley Barcola (LIV): Leg injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+627
+]
+},
+{
+"kind": "injury",
+"title": "Andrey Nascimento dos Santos (MUN): Suspended until 7 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+162
+]
+},
+{
+"kind": "injury",
+"title": "Patrick Dorgu (MUN): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+415
+]
+},
+{
+"kind": "injury",
+"title": "Joshua Zirkzee (MUN): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+440
+]
+},
+{
+"kind": "injury",
+"title": "Malick Thiaw (NEW): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+445
+]
+},
+{
+"kind": "injury",
+"title": "Dan Burn (NEW): Suspended until 16 Jan",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+448
+]
+},
+{
+"kind": "injury",
+"title": "Nikola Milenković (NFO): Ankle injury - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+471
+]
+},
+{
+"kind": "injury",
+"title": "Jair Paula da Cunha Filho (NFO): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+474
+]
+},
+{
+"kind": "injury",
+"title": "Chris Wood (NFO): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+490
+]
+},
+{
+"kind": "injury",
+"title": "Ousmane Diomande (NFO): Illness - 75% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+581
+]
+},
+{
+"kind": "injury",
+"title": "Dan Ndoye (NFO): Thigh injury - 25% chance of playing",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+483
+]
+},
+{
+"kind": "injury",
+"title": "Enzo Le Fée (SUN): available again",
+"source": "FPL",
+"url": "https://fantasy.premierleague.com/statistics",
+"date": "2026-12-31T16:33+00:00",
+"players": [
+542
+]
+},
+{
+"kind": "transfer",
+"title": "Real Madrid agree deal with Man Utd to sign 16-year-old JJ Gabriel",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628940/jj-gabriel-transfer-news-real-madrid-agree-deal-with-manchester-united-to-sign-16-year-old-starlet",
+"date": "2026-12-31T16:14+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Hull latest: Stroud close to return reveals Jakirovic",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13548674/hull-city-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-31T16:12+00:00",
+"players": [
+576
+]
+},
+{
+"kind": "news",
+"title": "Sutton's predictions v singer-songwriter & Spurs fan Nippa",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cmx22eqvyr2do",
+"date": "2026-12-31T15:32+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Everton latest: Moyes keen to get January business done early",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279303/everton-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-31T14:10+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Farke signs new Leeds contract",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628918/daniel-farke-leeds-manager-signs-new-contract-until-the-summer-of-2029",
+"date": "2026-12-31T14:00+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Farke signs new Leeds deal until 2029",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cw244qg6n9d2o",
+"date": "2026-12-31T13:59+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Chelsea latest: Colwill's contract talks on hold after agreement not reached",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025497/chelsea-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-31T12:58+00:00",
+"players": [
+149
+]
+},
+{
+"kind": "news",
+"title": "Arsenal latest: Should Dowman start more for Gunners?",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025486/arsenal-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-31T12:38+00:00",
+"players": [
+20
+]
+},
+{
+"kind": "transfer",
+"title": "Transfer Centre LIVE! 'Arsenal to rival Chelsea for Bournemouth's Scott'",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours",
+"date": "2026-12-31T12:14+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Arsenal's Dowman signs first professional contract",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/crq55z5j50vjo",
+"date": "2026-12-31T12:01+00:00",
+"players": [
+20
+]
+},
+{
+"kind": "news",
+"title": "Man Utd have clicked under Pochettino - Mainoo",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cvlyyw1zk193o",
+"date": "2026-12-31T12:00+00:00",
+"players": [
+432
+]
+},
+{
+"kind": "news",
+"title": "How Pochettino has reawakened Man Utd's difference-makers",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628859/how-mauricio-pochettino-has-reawakened-marcus-rashford-and-other-man-utd-difference-makers-to-ease-relegation-fears",
+"date": "2026-12-31T12:00+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Dowman signs first professional Arsenal contract after turning 17",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628835/max-dowman-arsenal-midfielder-signs-first-professional-contract-with-gunners-after-turning-17",
+"date": "2026-12-31T12:00+00:00",
+"players": [
+20
+]
+},
+{
+"kind": "news",
+"title": "Fulham latest: Arbeloa expected to be in charge for Forest clash",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279313/fulham-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-31T12:00+00:00",
+"players": []
+},
+{
+"kind": "injury",
+"title": "Forest latest: Glasner reveals Ndoye set to miss a 'couple of games'",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13279316/nottingham-forest-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
+"date": "2026-12-31T11:37+00:00",
+"players": [
+483
+]
+},
+{
+"kind": "news",
+"title": "Liverpool latest: 'Iraola needs more midfield control' - Camara can provide it",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
+"date": "2026-12-31T11:00+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Ref Watch: 'Maguire incident a penalty - he's pulled him around the neck'",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/live-blog/11661/13576553/ref-watch-premier-league-weekend-reaction-live-dermot-gallagher-assesses-the-big-refereeing-decisions",
+"date": "2026-12-31T10:45+00:00",
+"players": [
+418
+]
+},
+{
+"kind": "news",
+"title": "Maguire penalty award at Arsenal was incorrect - panel",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cjlyyzd6nl5lo",
+"date": "2026-12-31T10:02+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'He's part of my plans' - Arteta will not let Lewis-Skelly leave Arsenal",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628846/myles-lewis-skelly-arsenal-boss-mikel-arteta-will-not-let-england-midfielder-go-in-january-despite-lack-of-action",
+"date": "2026-12-31T09:25+00:00",
+"players": [
+7
+]
+},
+{
+"kind": "news",
+"title": "'Not acceptable' - Carra critical of Liverpool despite comeback at Villa",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628842/liverpool-come-from-behind-to-win-at-aston-villa-but-jamie-carragher-still-concerned-about-andoni-iraolas-side",
+"date": "2026-12-31T09:10+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Transfer sagas and wonder kids - young players to watch in 2027",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cm2l5d5kkywxo",
+"date": "2026-12-31T08:05+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "A sliding-doors moment - so will the real Liverpool now stand up?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cmp331yd7r5lo",
+"date": "2026-12-31T00:58+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Who has made Troy's Premier League team of the week?",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cmq55wzx0vgyo",
+"date": "2026-12-31T00:09+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Why Man Utd's January agenda hangs on Rashford's future",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/c65yy5xl4k5qo",
+"date": "2026-12-31T00:08+00:00",
+"players": [
+429
+]
+},
+{
+"kind": "news",
+"title": "Coventry can't afford defensive errors - Warnock",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cwr7788rl9llo",
+"date": "2026-12-31T00:08+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "How Alisson and Nyoni inspired Liverpool's comeback win over Villa",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cq999pnzr3r7o",
+"date": "2026-12-30T23:59+00:00",
+"players": [
+375
+]
+},
+{
+"kind": "news",
+"title": "Arsenal top, Spurs 15th again - how a 2026 Premier League table would look",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cr622x74pg6xo",
+"date": "2026-12-30T23:56+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Man Utd starting to play like a Pochettino team - Hart",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c6m224nj3n0jo",
+"date": "2026-12-30T23:56+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "How Arsenal keep finding different ways to win",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cjdxxnq7k22qo",
+"date": "2026-12-30T23:55+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'He's a player I love' - Arteta rules out Lewis-Skelly move",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/articles/cx4gg2mj93lvo",
+"date": "2026-12-30T23:45+00:00",
+"players": [
+7
+]
+},
+{
+"kind": "news",
+"title": "Andoni Iraola post-match interview - Aston Villa 2-5 Liverpool",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c6y88933j152o",
+"date": "2026-12-30T23:36+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'I don't agree' - VAR frustrates Emery after Mings red card",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c3x225gggg2ro",
+"date": "2026-12-30T23:32+00:00",
+"players": []
+},
+{
+"kind": "transfer",
+"title": "Papers: Arsenal encouraged by Leipzig to wait until summer for Nusa",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13628797/arsenal-encouraged-by-rb-leipzig-to-wait-until-summer-transfer-window-for-antonio-nusa-paper-talk",
+"date": "2026-12-30T23:20+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'I was furious' - Jaissle criticises fourth official over throw-in decision",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/ck244317813zo",
+"date": "2026-12-30T23:15+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Alonso post-match interview - Ipswich Town 0-4 Chelsea",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c60rr8zzl7glo",
+"date": "2026-12-30T23:15+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Regis Le Bris post-match interview - Manchester United 2-0 Sunderland",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cwkggnz0k0kjo",
+"date": "2026-12-30T23:12+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Liverpool score five as they fight back to beat 10-man Villa",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cxlyldde3g24o",
+"date": "2026-12-30T23:10+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "'I'm so happy' - Pochettino praises Man Utd after Sunderland win",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cmx2258p4dvwo",
+"date": "2026-12-30T23:08+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Hits and misses: Rashford emerges as Poch's main man",
+"source": "Sky Sports",
+"url": "https://www.skysports.com/football/news/11661/13626519/premier-league-hits-and-misses-marcus-rashford-emerges-as-mauricio-pochettinos-main-man",
+"date": "2026-12-30T23:00+00:00",
+"players": [
+429
+]
+},
+{
+"kind": "news",
+"title": "Mikel Arteta post-match interview - Fulham 1-2 Arsenal",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cjwyyld39d6po",
+"date": "2026-12-30T22:59+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "VAR is being ruined by the 'human' element - Lampard",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c6rmm2jzv1j1o",
+"date": "2026-12-30T22:54+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Nottingham Forest fight back to snatch draw against Newcastle",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cqdj1770xlyeo",
+"date": "2026-12-30T22:42+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Rogers scores stunner as Chelsea add to Ipswich's woes",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cm0rkxx0l85no",
+"date": "2026-12-30T22:36+00:00",
+"players": [
+40
+]
+},
+{
+"kind": "news",
+"title": "Brooks helps Bournemouth beat Crystal Palace to end winless run",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/cq8j4kkkkrpzo",
+"date": "2026-12-30T22:33+00:00",
+"players": [
+74
+]
+},
+{
+"kind": "news",
+"title": "Man Utd beat Sunderland to earn consecutive wins",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/crkgv00eq2z2o",
+"date": "2026-12-30T22:28+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Arsenal extend lead at the top after fighting back to beat Fulham",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/c5gm3eeepypro",
+"date": "2026-12-30T22:28+00:00",
+"players": []
+},
+{
+"kind": "news",
+"title": "Brentford get back to winning ways after beating Coventry",
+"source": "BBC Sport",
+"url": "https://www.bbc.co.uk/sport/football/videos/ckreg111019po",
+"date": "2026-12-30T22:28+00:00",
+"players": []
+},
 {
 "kind": "injury",
 "title": "Jack Grealish (EVE): available again",
@@ -708,658 +1354,6 @@
 "source": "Sky Sports",
 "url": "https://www.skysports.com/football/live-blog/11661/13548674/hull-city-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
 "date": "2026-12-28T13:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Everton latest: We need to find another way to win, says Moyes",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13279303/everton-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-"date": "2026-12-28T12:28+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "McNulty's Premier League half-term report: How have teams fared so far?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c64gg9rz24pxo",
-"date": "2026-12-28T12:02+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Man Utd latest: Martinez boost as transfer plans explained",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-28T12:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Fulham latest: I am right man to turn things around, insists Arbeloa",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13279313/fulham-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-"date": "2026-12-28T12:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Man Utd latest: Tielemans backs Rashford to play 'massive' role after ending goal drought",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-28T12:00+00:00",
-"players": [
-43,
-429
-]
-},
-{
-"kind": "news",
-"title": "Fulham latest: Arbeloa under increasing pressure ahead of Arsenal match",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13279313/fulham-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-"date": "2026-12-28T12:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Why Gomez is the Premier League's most unusual player",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13628030/diego-gomez-brightons-midfielder-turned-winger-is-the-premier-leagues-most-unique-player",
-"date": "2026-12-28T09:29+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Geronimo! Is Rulli good enough to replace Donnarumma for Man City?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627816/geronimo-rulli-who-is-the-manchester-city-goalkeeper-set-to-replace-gianluigi-donnarumma-in-enzo-marescas-side",
-"date": "2026-12-28T08:00+00:00",
-"players": [
-384,
-587
-]
-},
-{
-"kind": "news",
-"title": "Aston Villa latest: Neville hails Emery 'as best coach in the Premier League'",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025491/aston-villa-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-28T08:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Who has made Troy's Premier League team of the week?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/c9kggrzydz8ko",
-"date": "2026-12-27T23:56+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "How Rashford gave Man Utd something different in number nine role",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cmn00ygz8y07o",
-"date": "2026-12-27T23:21+00:00",
-"players": [
-429
-]
-},
-{
-"kind": "news",
-"title": "Two wins and no clean sheets in nine - Arsenal keep giving other clubs hope",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/ck86634eg437o",
-"date": "2026-12-27T23:21+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Should Arsenal's goal have been ruled out for handball?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cq233n1l1j0zo",
-"date": "2026-12-27T23:01+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "'VAR needs more cameras' - Frank unhappy but was Havertz goal handball?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cqrkkej1kjmro",
-"date": "2026-12-27T23:01+00:00",
-"players": [
-26
-]
-},
-{
-"kind": "news",
-"title": "Keane: 'Complacent' Arsenal slacking and giving teams hope",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627908/arsenal-accused-of-complacency-after-crystal-palace-draw-as-premier-league-lead-cut-to-four-points",
-"date": "2026-12-27T22:00+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Arteta unhappy with 'messy' Arsenal performance",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cx4gg49g0edyo",
-"date": "2026-12-27T21:50+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Arsenal goal was handball - Frank",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cqkggnrgrx58o",
-"date": "2026-12-27T21:50+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Disasi header earns Palace deserved draw against Arsenal",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c3n0lwww9nkno",
-"date": "2026-12-27T21:32+00:00",
-"players": [
-153
-]
-},
-{
-"kind": "news",
-"title": "Rashford scores stunner as Man Utd beat Forest",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cr3wg3339eeyo",
-"date": "2026-12-27T21:32+00:00",
-"players": [
-429
-]
-},
-{
-"kind": "news",
-"title": "Joao Pedro scores hat-trick as Chelsea win at Coventry",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cm5y1777qqrpo",
-"date": "2026-12-27T21:32+00:00",
-"players": [
-165
-]
-},
-{
-"kind": "news",
-"title": "'Lethal' Joao Pedro returns in style - did Rogers predict it with FPL reveal?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cwm221j3nvvjo",
-"date": "2026-12-27T21:32+00:00",
-"players": [
-40,
-165
-]
-},
-{
-"kind": "news",
-"title": "'I hate myself today' - Glasner 'upset' at Man Utd goals",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cwx225xx1xljo",
-"date": "2026-12-27T21:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "A rare win - but who rated highest for Man Utd against Nottm Forest?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cwyvv44ddpyqo",
-"date": "2026-12-27T21:30+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Rashford ends two-year wait for Man Utd goal - but no corner turned yet",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cqn44m149vjro",
-"date": "2026-12-27T21:11+00:00",
-"players": [
-429
-]
-},
-{
-"kind": "news",
-"title": "Disasi defiant, Tzolis struggles - Palace v Arsenal ratings",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cr744enppxeeo",
-"date": "2026-12-27T21:09+00:00",
-"players": [
-153,
-557
-]
-},
-{
-"kind": "news",
-"title": "Pochettino 'so happy' with win over Forest",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cwr775eg352lo",
-"date": "2026-12-27T19:14+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Set up 'not good enough' - Glasner takes blame for Man Utd defeat",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cqg778zl7rg4o",
-"date": "2026-12-27T19:13+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Joao Pedro among world's best, says Alonso... but is striker injured again?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627898/xabi-alonso-special-joao-pedro-among-worlds-best-strikers-but-felt-knock-on-knee-before-substitution",
-"date": "2026-12-27T17:13+00:00",
-"players": [
-165
-]
-},
-{
-"kind": "news",
-"title": "Xabi Alonso post-match interview - Coventry 1-3 Chelsea",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cmqxxr95g9ggo",
-"date": "2026-12-27T16:45+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Frank Lampard post-match interview - Coventry v Chelsea",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cr3wwp8v9nd0o",
-"date": "2026-12-27T16:45+00:00",
-"players": []
-},
-{
-"kind": "injury",
-"title": "Caoimhín Kelleher (BRE): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-82
-]
-},
-{
-"kind": "injury",
-"title": "Ronald Araujo (LIV): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-579
-]
-},
-{
-"kind": "injury",
-"title": "Cody Gakpo (LIV): Unspecified injury - 75% chance of playing",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-367
-]
-},
-{
-"kind": "injury",
-"title": "Adrien Truffert (BOU): Suspended until 2 Jan",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-61
-]
-},
-{
-"kind": "injury",
-"title": "Jack Rudoni (COV): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-183
-]
-},
-{
-"kind": "injury",
-"title": "Jack Grealish (EVE): Ineligible to face parent club - Expected back 1 Jan",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-238
-]
-},
-{
-"kind": "injury",
-"title": "Antonee Robinson (FUL): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-254
-]
-},
-{
-"kind": "injury",
-"title": "Nobel Mendy (HUL): Thigh injury - 75% chance of playing",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-586
-]
-},
-{
-"kind": "injury",
-"title": "Brooke Norton-Cuffy (HUL): Suspended until 2 Jan",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-638
-]
-},
-{
-"kind": "injury",
-"title": "Emersonn Correia da Silva (IPS): Unspecified injury - 75% chance of playing",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-316
-]
-},
-{
-"kind": "injury",
-"title": "Ethan Ampadu (LEE): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-338
-]
-},
-{
-"kind": "injury",
-"title": "Milos Kerkez (LIV): Suspended until 2 Jan",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-358
-]
-},
-{
-"kind": "injury",
-"title": "Bradley Barcola (LIV): Unspecified injury - 75% chance of playing",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-627
-]
-},
-{
-"kind": "injury",
-"title": "Malick Thiaw (NEW): Head injury - 75% chance of playing",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-445
-]
-},
-{
-"kind": "injury",
-"title": "Dan Burn (NEW): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-448
-]
-},
-{
-"kind": "injury",
-"title": "Yoane Wissa (NEW): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-464
-]
-},
-{
-"kind": "injury",
-"title": "Amar Dedic (NEW): available again",
-"source": "FPL",
-"url": "https://fantasy.premierleague.com/statistics",
-"date": "2026-12-27T15:26+00:00",
-"players": [
-593
-]
-},
-{
-"kind": "transfer",
-"title": "Transfer Centre LIVE! Espanyol's Fernandez opens door for PL move",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours",
-"date": "2026-12-27T08:26+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Donnarumma might 'need a rest' after latest error, admits Maresca",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627751/gianluigi-donnarumma-man-city-goalkeeper-could-be-taken-out-of-team-for-a-break-after-newcastle-error-says-enzo-maresca",
-"date": "2026-12-27T07:05+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "news",
-"title": "'A lot of mistakes in a row' - Iraola on costly ref call in Liverpool draw",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627721/hull-1-1-liverpool-joe-gomez-and-andoni-iraola-frustrated-at-injury-incident-that-cost-reds-win",
-"date": "2026-12-27T07:05+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "'That's not my team, that's not my players' says Arbeloa as fans call for sack",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627669/alvaro-arbeloa-insists-thats-not-my-team-after-fulham-thrashed-4-0-by-brighton-as-fans-call-for-his-sacking",
-"date": "2026-12-27T07:03+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Magical Manzambi produces again as Fulham push self-destruct button",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627465/johan-manzambi-becoming-the-assist-king-liverpool-finishing-costly-and-fulham-self-destructing-premier-league-hits-and-misses",
-"date": "2026-12-27T07:03+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "'Not enough for the level of Spurs' - De Zerbi on Marmoush and attacking issues",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627527/spurs-boss-roberto-de-zerbi-says-omar-marmoush-has-not-delivered-at-required-level-with-attacking-issues-in-focus",
-"date": "2026-12-27T07:03+00:00",
-"players": [
-401
-]
-},
-{
-"kind": "news",
-"title": "Do Arsenal have a midfield dilemma?",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627017/arsenal-have-a-midfield-dilemma-so-who-should-play-alongside-declan-rice-and-martin-odegaard-in-the-middle",
-"date": "2026-12-27T07:03+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Donnarumma needs to be taken out of Man City team - Rooney",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/ck9ddp7pgdj0o",
-"date": "2026-12-27T00:10+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "injury",
-"title": "Is the injury time out law flawed?",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c5rmmng3m09lo",
-"date": "2026-12-27T00:10+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Another 'huge mistake' - even Maresca says Donnarumma may need rest",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/articles/cv366e94dpn1o",
-"date": "2026-12-26T23:41+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "news",
-"title": "'You have to think to change something' - Maresca on Donnarumma error",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cmn55rd2pvp2o",
-"date": "2026-12-26T23:02+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "news",
-"title": "Jaissle post-match interview - Newcastle United 1-2 Manchester City",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c6p99r3yx5r2o",
-"date": "2026-12-26T22:44+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Man City latest: Donnarumma deserves more respect, says Redknapp",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13025499/man-city-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts",
-"date": "2026-12-26T22:42+00:00",
-"players": [
-384
-]
-},
-{
-"kind": "news",
-"title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cke89lll3pqzo",
-"date": "2026-12-26T22:37+00:00",
-"players": [
-384,
-400
-]
-},
-{
-"kind": "news",
-"title": "Contentious Hull equaliser earns draw with Liverpool",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cxr5g111v2dlo",
-"date": "2026-12-26T22:37+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Hinshelwood stars as Brighton dominate struggling Fulham",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/cq0l3ee763rdo",
-"date": "2026-12-26T22:37+00:00",
-"players": [
-123
-]
-},
-{
-"kind": "news",
-"title": "Gruev howler condemns Leeds to defeat at Villa",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c65y1wwpkdyno",
-"date": "2026-12-26T22:37+00:00",
-"players": [
-344
-]
-},
-{
-"kind": "news",
-"title": "Early Maddison strike gives Spurs narrow win over Bournemouth",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c8p3vlllnx72o",
-"date": "2026-12-26T22:37+00:00",
-"players": [
-515
-]
-},
-{
-"kind": "news",
-"title": "Sunderland win at Everton as pressure mounts on Moyes",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c5j9m447w2vpo",
-"date": "2026-12-26T22:37+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Ipswich end four-match losing streak with goalless draw against Brentford",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/videos/c68x077789pro",
-"date": "2026-12-26T22:37+00:00",
-"players": []
-},
-{
-"kind": "transfer",
-"title": "Papers: Alexander-Arnold to reject PL return",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/news/11661/13627744/trent-alexander-arnold-is-set-to-reject-a-premier-league-return-to-fight-for-real-madrid-place-paper-talk",
-"date": "2026-12-26T22:15+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Cool Haaland, hapless Donnarumma - Newcastle v Man City player ratings",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cmzxxd5jvzkxo",
-"date": "2026-12-26T22:00+00:00",
-"players": [
-384,
-411
-]
-},
-{
-"kind": "news",
-"title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
-"source": "BBC Sport",
-"url": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo",
-"date": "2026-12-26T21:16+00:00",
-"players": []
-},
-{
-"kind": "news",
-"title": "Hull latest: Jakirovic skips press conference due to illness",
-"source": "Sky Sports",
-"url": "https://www.skysports.com/football/live-blog/11661/13548674/hull-city-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights",
-"date": "2026-12-26T21:08+00:00",
 "players": []
 }
 ],
